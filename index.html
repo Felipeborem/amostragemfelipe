@@ -1,0 +1,1139 @@
+<title>Planos Amostrais, Estimação e Eficiência Comparativa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: sidebar de sumário fixo (espelha o Sumário do PDF) + coluna de leitura; mapa de pontos = a população de 12.215 domicílios. */
+:root{
+  --bg:#F2F5F4; --surface:#FFFFFF; --surface-2:#E9EFED; --ink:#10201D; --muted:#53655F; --line:#D5DEDB; --line-strong:#B4C3BE;
+  --accent:#0E7A66; --accent-ink:#FFFFFF; --accent-soft:#D7EEE8;
+  --c-aas:#3E64B0; --c-ac:#0E7A66; --c-rz:#B27A12; --c-ae:#B8466A; --real:#10201D;
+  --dot:#C4D1CD; --code-bg:#0F1A18; --code-fg:#D7E3DF; --code-c:#7E948D; --code-k:#7FD1BC; --code-s:#E7C27A; --code-b:#8FB4F0;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace; --f-math:"STIX Two Text","Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C1513; --surface:#121E1B; --surface-2:#182724; --ink:#E4EEEB; --muted:#9AB0A9; --line:#243531; --line-strong:#36504A;
+  --accent:#4FD1B3; --accent-ink:#06211B; --accent-soft:#143A32;
+  --c-aas:#7C9EE6; --c-ac:#4FD1B3; --c-rz:#E0A93E; --c-ae:#E5809F; --real:#E4EEEB;
+  --dot:#2A3D38; --code-bg:#0A1210; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0C1513; --surface:#121E1B; --surface-2:#182724; --ink:#E4EEEB; --muted:#9AB0A9; --line:#243531; --line-strong:#36504A;
+  --accent:#4FD1B3; --accent-ink:#06211B; --accent-soft:#143A32;
+  --c-aas:#7C9EE6; --c-ac:#4FD1B3; --c-rz:#E0A93E; --c-ae:#E5809F; --real:#E4EEEB;
+  --dot:#2A3D38; --code-bg:#0A1210; color-scheme:dark;}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--f-body);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:16px}
+#progress{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--accent);z-index:60}
+
+.shell{display:grid;grid-template-columns:minmax(0,1fr);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+@media (min-width:1040px){.shell{grid-template-columns:288px minmax(0,1fr);column-gap:56px}}
+
+/* Sidebar */
+.side{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);background:var(--surface);border-right:1px solid var(--line);z-index:50;transform:translateX(-102%);transition:transform .25s ease;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 24px max(18px,env(safe-area-inset-left,0px))}
+.side.open{transform:none}
+@media (min-width:1040px){.side{position:sticky;top:0;height:100vh;transform:none;width:auto;background:transparent;border-right:0;padding:32px 0 24px;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(32px + env(safe-area-inset-top,0px))}}
+.brand{font:600 15px/1.25 var(--f-display);letter-spacing:.01em;margin:0 0 4px}
+.brand small{display:block;font:400 12px/1.4 var(--f-body);color:var(--muted);margin-top:4px}
+.toc{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:1px}
+.toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--muted);font-size:13.5px;line-height:1.35;padding:6px 10px;border-radius:8px;border-left:2px solid transparent;transition:background .15s,color .15s}
+.toc a b{font:500 11.5px var(--f-mono);min-width:2.6em;color:var(--line-strong)}
+.toc a:hover{background:var(--surface-2);color:var(--ink)}
+.toc a[aria-current="true"]{color:var(--ink);background:var(--accent-soft);border-left-color:var(--accent)}
+.toc a[aria-current="true"] b{color:var(--accent)}
+.toc .l0 a{font-weight:600;color:var(--ink);margin-top:8px}
+.toc .l2 a{padding-left:28px;font-size:12.5px}
+.side-tools{display:flex;gap:8px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:500 14px var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;transition:transform .12s,background .15s,border-color .15s;min-height:40px}
+.btn:hover{background:var(--surface-2);border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+.btn svg{width:16px;height:16px;flex:none}
+.scrim{position:fixed;inset:0;background:rgba(5,12,10,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px))) calc(-1*max(16px,env(safe-area-inset-right,0px)));padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.topbar span{font:600 14px var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (min-width:1040px){.topbar{display:none}}
+
+/* Main */
+main{min-width:0;padding-block:0 96px;max-width:880px}
+section{scroll-margin-top:72px;padding-top:72px}
+@media (min-width:1040px){section{scroll-margin-top:24px}}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.12;margin:0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.015em}
+h3{font-size:clamp(21px,2.6vw,26px);font-weight:650;letter-spacing:-.01em;margin-top:56px}
+h4{font:600 13px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:34px 0 10px}
+.eyebrow{display:flex;gap:10px;align-items:center;font:500 12px var(--f-mono);color:var(--muted);letter-spacing:.04em;margin-bottom:12px;flex-wrap:wrap}
+.eyebrow b{color:var(--accent);font-weight:500}
+.pg{border:1px solid var(--line-strong);border-radius:99px;padding:1px 9px;font-size:11px}
+p{margin:14px 0;max-width:68ch}
+.lede{font-size:18px;line-height:1.6;color:var(--ink)}
+ul.clean{margin:14px 0;padding-left:1.1em;max-width:68ch}
+ul.clean li{margin:7px 0}
+code,.mono{font-family:var(--f-mono);font-size:.88em;background:var(--surface-2);padding:1px 6px;border-radius:5px}
+i.m,var{font-family:var(--f-math);font-style:italic;font-size:1.06em}
+.num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+.hero{padding-top:36px}
+@media (min-width:1040px){.hero{padding-top:56px}}
+.hero .meta{font:500 12px/1.6 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-size:clamp(34px,6.2vw,62px);font-weight:800;letter-spacing:-.025em;margin:14px 0 0;line-height:1.04}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .sub{font:500 clamp(16px,2vw,20px)/1.4 var(--f-display);color:var(--muted);margin-top:14px;max-width:46ch}
+.byline{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:22px;font-size:14px;color:var(--muted)}
+.byline b{color:var(--ink);font-weight:600}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.dots{margin-top:36px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px 14px 10px}
+.dots canvas{display:block;width:100%;height:170px}
+.dots figcaption{font-size:12.5px;color:var(--muted);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:18px}
+.facts div{background:var(--surface);padding:14px 16px}
+.facts b{display:block;font:700 26px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.facts span{font-size:12.5px;color:var(--muted)}
+
+/* Key results */
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.key{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.key:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 6px 20px -12px rgba(0,0,0,.35)}
+.key b{display:block;font:700 30px/1.1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.key span{display:block;font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.key small{display:block;font:500 11px var(--f-mono);margin-top:10px;color:var(--muted)}
+
+/* Steps */
+.steps{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.steps a{display:flex;gap:12px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;height:100%;transition:border-color .15s,background .15s}
+.steps a:hover{border-color:var(--accent);background:var(--surface-2)}
+.steps b{font:500 13px var(--f-mono);color:var(--accent);min-width:2.2em}
+.steps span{font-size:14px;line-height:1.45}
+
+/* Formulas */
+.eq{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:18px 0;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.eq-body{min-width:0;overflow-x:auto;display:flex;flex-direction:column;gap:14px;flex:1;padding-block:2px}
+.eq-n{flex:none;font:500 13px var(--f-mono);color:var(--muted)}
+.eq-row{display:flex;flex-wrap:wrap;gap:12px 28px}
+math{font-size:1.18em;font-family:"STIX Two Math","Latin Modern Math","Cambria Math",var(--f-math),math}
+math[display="block"]{margin:0;text-align:left}
+
+/* Tables */
+figure{margin:26px 0;padding:0}
+.cap{display:block;font:600 14px/1.4 var(--f-body);margin-bottom:10px;max-width:70ch}
+.cap b{color:var(--accent);font-family:var(--f-mono);font-weight:500;margin-right:6px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;font-variant-numeric:tabular-nums}
+th{font:600 12px var(--f-body);text-transform:none;letter-spacing:.02em;color:var(--muted);text-align:left;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:baseline}
+tbody tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right}
+tr.total td{font-weight:600;background:var(--surface-2)}
+tr.grp td{border-top:2px solid var(--line-strong)}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
+tr.hide{display:none}
+.src{font-size:12.5px;color:var(--muted);margin:8px 0 0;max-width:none}
+.tag{display:inline-block;font:500 11px var(--f-mono);padding:1px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.s{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.pos{color:var(--ink)}
+.mb{display:inline-block;height:6px;border-radius:3px;background:var(--accent);width:var(--w);margin-left:8px;vertical-align:middle;min-width:2px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{font:500 13px var(--f-body);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:99px;cursor:pointer;transition:background .15s,border-color .15s;min-height:34px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* Item cards */
+.items{display:grid;gap:12px;margin:20px 0}
+@media (min-width:720px){.items.two{grid-template-columns:1fr 1fr}}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.item header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.item h5{margin:0;font:600 15px var(--f-body)}
+.item h5 b{display:inline-block;font:500 12px var(--f-mono);background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 7px;margin-right:8px}
+.item .big{font:700 26px/1.1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.item dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}
+.item dt{color:var(--muted)}
+.item dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* Callouts & details */
+.note{border:1px solid var(--line-strong);border-left:4px solid var(--accent);background:var(--surface);border-radius:10px;padding:14px 18px;margin:22px 0;max-width:72ch}
+.note p{margin:6px 0}
+.note strong{font-weight:600}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:14px 0;max-width:72ch;transition:border-color .15s}
+details[open]{border-color:var(--line-strong)}
+summary{cursor:pointer;padding:12px 16px;font:500 14.5px var(--f-body);list-style:none;display:flex;gap:10px;align-items:center;border-radius:12px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);transition:transform .2s;flex:none;margin-right:4px}
+details[open] summary::before{transform:rotate(45deg)}
+summary:hover{background:var(--surface-2)}
+details .in{padding:0 18px 14px}
+details .in p{margin:8px 0}
+
+/* Charts */
+.chartbox{width:100%;min-width:0}
+.chartbox svg{display:block;max-width:100%;overflow:visible}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+.cl{fill:var(--muted);font-size:12px}
+.cv{fill:var(--ink);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.ax{stroke:var(--line-strong);stroke-width:1}
+.gr{stroke:var(--line);stroke-width:1}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.b-aas{fill:var(--c-aas)}.b-ac{fill:var(--c-ac)}.b-rz{fill:var(--c-rz)}.b-ae{fill:var(--c-ae)}.b-off{fill:var(--line-strong)}
+.l-aas{background:var(--c-aas)}.l-ac{background:var(--c-ac)}.l-rz{background:var(--c-rz)}.l-ae{background:var(--c-ae)}.l-off{background:var(--line-strong)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font:500 12.5px var(--f-body);color:var(--muted)}
+.field input,.field select{font:500 16px var(--f-mono);background:var(--bg);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:9px 12px;width:100%;min-height:42px;transition:border-color .15s}
+.field input:hover,.field select:hover{border-color:var(--accent)}
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:26px 0}
+.calc h4{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:18px}
+.out div{background:var(--bg);padding:12px 14px}
+.out b{display:block;font:600 20px var(--f-display);font-variant-numeric:tabular-nums}
+.out span{font-size:12px;color:var(--muted)}
+.err{color:var(--c-ae);font-size:13.5px;margin:12px 0 0;min-height:1.4em}
+.verdict{font-size:13.5px;margin:12px 0 0}
+
+/* Code */
+.code-wrap{position:relative;margin:20px 0}
+pre.code{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:14px;padding:16px 0;overflow:auto;max-height:640px;font:400 13px/1.7 var(--f-mono);tab-size:4}
+pre.code .ln{display:grid;grid-template-columns:3.4em max-content;min-width:100%}
+pre.code .ln i{font-style:normal;text-align:right;padding-right:14px;color:var(--code-c);opacity:.7;user-select:none}
+pre.code .ln span{white-space:pre;padding-right:20px}
+.t-c{color:var(--code-c);font-style:italic}.t-k{color:var(--code-k)}.t-s{color:var(--code-s)}.t-b{color:var(--code-b)}
+.copy{position:absolute;right:12px;top:12px;font:500 12px var(--f-body);background:rgba(255,255,255,.1);color:#E6F0EC;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:6px 12px;cursor:pointer;z-index:2}
+.copy:hover{background:rgba(255,255,255,.2)}
+
+.refs{list-style:none;padding:0;display:grid;gap:10px;max-width:72ch}
+.refs li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:15px}
+.foot{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:72ch}
+</style>
+
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<div id="progress" aria-hidden="true"></div>
+<div class="scrim" id="scrim"></div>
+
+<div class="shell">
+  <aside class="side" id="side" aria-label="Sumário">
+    <p class="brand">Planos Amostrais, Estimação e Eficiência Comparativa<small>Felipe de Freitas Borem · UFES · 2026</small></p>
+    <nav aria-label="Seções do trabalho">
+      <ol class="toc" id="toc" style="list-style:none;padding:0;margin:20px 0 0"></ol>
+    </nav>
+    <div class="side-tools">
+      <button class="btn" id="theme" type="button" aria-label="Alternar tema claro e escuro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        Tema
+      </button>
+      <button class="btn" id="closeNav" type="button" style="display:none">Fechar</button>
+    </div>
+  </aside>
+
+  <div style="min-width:0">
+    <div class="topbar">
+      <button class="btn" id="openNav" type="button" aria-expanded="false" aria-controls="side">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        Sumário
+      </button>
+      <span id="topTitle">Planos Amostrais</span>
+    </div>
+
+<main id="conteudo">
+
+<!-- HERO -->
+<header class="hero" id="inicio">
+  <div class="meta">Universidade Federal do Espírito Santo · Bacharelado em Estatística e Ciência de Dados · Disciplina: Amostragem</div>
+  <h1>Planos amostrais, estimação e <em>eficiência comparativa</em></h1>
+  <p class="sub">Uma aplicação em população finita de domicílios</p>
+  <div class="byline">
+    <span><b>Felipe de Freitas Borem</b></span>
+    <span>Professor: Prof. Bartolomeu Zamprogno</span>
+    <span>Vila Velha – ES · 2026</span>
+  </div>
+  <div class="hero-actions">
+    <a class="btn primary" href="#s2-6">Ver síntese comparativa</a>
+    <a class="btn" href="#s1">Ler o trabalho</a>
+    <a class="btn" href="#apendice">Script Python</a>
+  </div>
+
+  <figure class="dots">
+    <canvas id="dotsCanvas" role="img" aria-label="Ilustração: 12.215 pontos representando os domicílios da população, com 600 destacados"></canvas>
+    <figcaption>
+      <span><i class="sw" style="background:var(--dot)"></i>12.215 domicílios (<i class="m">N</i>)</span>
+      <span><i class="sw" style="background:var(--accent)"></i>600 destacados (<i class="m">n</i>), com posições apenas ilustrativas</span>
+    </figcaption>
+  </figure>
+
+  <div class="facts">
+    <div><b>12.215</b><span>domicílios no cadastro</span></div>
+    <div><b>7</b><span>localidades (A a G)</span></div>
+    <div><b>600</b><span>domicílios na AAS</span></div>
+    <div><b>3</b><span>localidades sorteadas na AC1S</span></div>
+  </div>
+
+  <h4>Principais resultados</h4>
+  <div class="keys">
+    <a class="key" href="#s2-3"><b>−31,92%</b><span>na variância do total de fumantes ao usar estimador de razão em vez da expansão simples</span><small>Seção 2.3 · Tabela 3</small></a>
+    <a class="key" href="#s2-5-1"><b>−55,61%</b><span>na variância teórica da renda média ao estratificar por grau de instrução (<code>ensino</code>)</span><small>Seção 2.5.1 · Tabela 6</small></a>
+    <a class="key" href="#s2-6"><b>0,0235 SM</b><span>erro-padrão da renda média na AC1S, contra 0,1278 SM na AAS</span><small>Seção 2.6 · Tabela 8</small></a>
+    <a class="key" href="#s2-4-2"><b>&gt; 3×</b><span>variância do Horvitz-Thompson para o total de moradores na AC1S frente à AAS</span><small>Seção 2.4.2 · Tabela 5</small></a>
+  </div>
+</header>
+
+<!-- 1 INTRODUÇÃO -->
+<section id="s1" data-toc="1|INTRODUÇÃO|0|4">
+  <div class="eyebrow"><b>1</b><span>Introdução</span><span class="pg">PDF p. 4</span></div>
+  <h2>Introdução</h2>
+  <p class="lede">A teoria da amostragem em populações finitas estabelece os fundamentos probabilísticos e operacionais para estimar características populacionais desconhecidas a partir de uma fração observada das unidades elementares, conciliando precisão estatística e viabilidade econômica.</p>
+  <p>Em levantamentos domiciliares e socioeconômicos, a escolha do delineamento amostral e do respectivo estimador influencia diretamente a variância das estimativas, o comprimento dos intervalos de confiança e a eficiência do esforço empregado na coleta de dados (COCHRAN, 1965; SILVA; BIANCHINI; DIAS).</p>
+  <p>O estudo aplica e compara diferentes planos amostrais sobre o cadastro populacional fornecido na planilha <code>Trabalho_Amostragem_Base_Revisada.xlsx</code>, composto por <i class="m">N</i> = 12.215 domicílios distribuídos em sete localidades geográficas (<code>LocalidadeA</code> a <code>LocalidadeG</code>). Como os valores reais de todas as unidades populacionais estão registrados na aba <code>População-aTrabalhar</code>, é possível calcular os verdadeiros parâmetros populacionais e confrontá-los diretamente com as estimativas produzidas sob distintos planos probabilísticos.</p>
+
+  <h4>As seis etapas analíticas</h4>
+  <ol class="steps">
+    <li><a href="#s2-1"><b>(i)</b><span>Obtenção dos parâmetros populacionais de referência</span></a></li>
+    <li><a href="#s2-2"><b>(ii)</b><span>Médias, totais e proporções via Amostragem Aleatória Simples sem reposição (AAS), com <i class="m">n</i> = 600</span></a></li>
+    <li><a href="#s2-3"><b>(iii)</b><span>Estimação por razão para o total de fumantes, com o tamanho da família como variável auxiliar</span></a></li>
+    <li><a href="#s2-4"><b>(iv)</b><span>Amostragem Conglomerada em Um Estágio (AC1S), com sorteio de <i class="m">a</i> = 3 localidades</span></a></li>
+    <li><a href="#s2-5"><b>(v)</b><span>Planejamento da Amostragem Estratificada (AE): variável estratificadora e alocação proporcional</span></a></li>
+    <li><a href="#s2-6"><b>(vi)</b><span>Síntese comparativa de precisão e eficiência relativa dos métodos</span></a></li>
+  </ol>
+</section>
+
+<!-- 2 DESENVOLVIMENTO -->
+<section id="s2" data-toc="2|DESENVOLVIMENTO|0|5">
+  <div class="eyebrow"><b>2</b><span>Desenvolvimento</span><span class="pg">PDF p. 5</span></div>
+  <h2>Desenvolvimento</h2>
+</section>
+
+<!-- 2.1 -->
+<section id="s2-1" data-toc="2.1|Parâmetros Populacionais (Referência)|1|5" style="padding-top:24px">
+  <div class="eyebrow"><b>2.1</b><span>Etapa (i)</span><span class="pg">PDF p. 5–6</span></div>
+  <h3 style="margin-top:0">Parâmetros Populacionais (Referência)</h3>
+  <p>Utilizando integralmente os <i class="m">N</i> = 12.215 registros da aba <code>População-aTrabalhar</code>, calcularam-se os parâmetros populacionais exatos que servem de referência para avaliar a acurácia e a precisão dos estimadores nas seções subsequentes.</p>
+  <p>Sejam <i class="m">y<sub>i,renda</sub></i> a renda familiar mensal (em salários mínimos), <i class="m">y<sub>i,tam</sub></i> o número de moradores no domicílio <i class="m">i</i>, <i class="m">y<sub>i,prog_alim</sub></i> ∈ {0, 1} a variável indicadora de participação no Programa de Alimentação Popular (1 = Sim; 0 = Não) e <i class="m">y<sub>i,fumantes</sub></i> o número de moradores fumantes no domicílio <i class="m">i</i>, para <i class="m">i</i> = 1, 2, …, <i class="m">N</i>.</p>
+  <p>As expressões matemáticas dos parâmetros populacionais solicitados são:</p>
+  <div class="eq" data-eq="e1" data-n="(1)"></div>
+  <div class="eq" data-eq="e2" data-n="(2)"></div>
+
+  <p>Efetuando os somatórios em todo o cadastro, obtêm-se os totais abaixo. A Tabela 1 consolida os parâmetros exatos, com as respectivas variâncias e coeficientes de variação populacionais (<i class="m">CV</i> = <i class="m">S</i>/<i class="m">μ</i>).</p>
+  <div class="facts">
+    <div><b>55.620</b><span>Σ renda (salários mínimos)</span></div>
+    <div><b>33.507</b><span>moradores (<i class="m">T</i><sub>moradores</sub>)</span></div>
+    <div><b>4.729</b><span>famílias atendidas</span></div>
+    <div><b>22.953</b><span>fumantes (<i class="m">T</i><sub>fumantes</sub>)</span></div>
+  </div>
+
+  <figure>
+    <span class="cap"><b>Tabela 1</b>Parâmetros populacionais de referência da região (<i class="m">N</i> = 12.215 domicílios)</span>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Parâmetro populacional</th><th>Símbolo</th><th class="n">Valor exato</th><th class="n">Var. pop. (<i class="m">S</i>²)</th><th class="n">CV pop.</th></tr></thead>
+      <tbody>
+        <tr><td>a)</td><td>Renda média familiar populacional</td><td><i class="m">μ</i><sub>renda</sub></td><td class="n">4,5534 SM</td><td class="n">10,5814</td><td class="n">71,44%</td></tr>
+        <tr><td>b)</td><td>Tamanho médio das famílias</td><td><i class="m">μ</i><sub>tam</sub></td><td class="n">2,7431 mor./dom.</td><td class="n">1,3567</td><td class="n">42,46%</td></tr>
+        <tr><td>c)</td><td>Total de moradores residentes</td><td><i class="m">T</i><sub>moradores</sub></td><td class="n">33.507 mor.</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>d)</td><td>Proporção no Prog. Alimentação Popular</td><td><i class="m">P</i><sub>prog</sub></td><td class="n">0,3871 (38,71%)</td><td class="n">0,2373</td><td class="n">125,84%</td></tr>
+        <tr><td>e)</td><td>Total populacional de fumantes</td><td><i class="m">T</i><sub>fumantes</sub></td><td class="n">22.953 fum.</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>e)</td><td>Razão de fumantes por morador</td><td><i class="m">R</i></td><td class="n">0,6850 fum./mor.</td><td class="n">—</td><td class="n">—</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Fonte: Elaboração própria com base na planilha Trabalho_Amostragem_Base_Revisada.xlsx (2026). Os dois itens rotulados “e)” seguem a rotulagem do PDF.</p>
+  </figure>
+
+  <ul class="clean">
+    <li>A população tem renda familiar média de <strong>4,5534 SM</strong>, com elevada heterogeneidade relativa (<i class="m">CV</i> = 71,44%).</li>
+    <li>O tamanho médio é de aproximadamente <strong>2,74 moradores</strong> por domicílio, totalizando 33.507 habitantes.</li>
+    <li><strong>38,71%</strong> dos domicílios participam do Programa de Alimentação Popular.</li>
+    <li>Os 22.953 fumantes correspondem a uma razão de <strong>0,6850</strong> fumante por morador (68,50% da população residente).</li>
+  </ul>
+</section>
+
+<!-- 2.2 AAS -->
+<section id="s2-2" data-toc="2.2|Amostragem Aleatória Simples (AAS)|1|6">
+  <div class="eyebrow"><b>2.2</b><span>Etapa (ii)</span><span class="pg">PDF p. 6–8</span></div>
+  <h3 style="margin-top:0">Amostragem Aleatória Simples sem Reposição (AAS)</h3>
+  <p>Filtrando na base populacional os <i class="m">n</i> = 600 domicílios listados na aba <code>AmostraSorteada</code>, considera-se uma amostra selecionada por AAS sem reposição. Nesse delineamento, todas as C(<i class="m">N</i>, <i class="m">n</i>) amostras possíveis têm igual probabilidade de seleção, com fração amostral <i class="m">f</i> = <i class="m">n</i>/<i class="m">N</i> = 600/12.215 = 0,049120 (4,91%). Como o sorteio ocorreu sem reposição em população finita, aplica-se o fator de correção para população finita (FCPF):</p>
+  <div class="eq" data-eq="e3" data-n="(3)"></div>
+  <p>De acordo com Cochran (1965, cap. 3) e Silva, Bianchini e Dias (cap. 4), o estimador não-viesado da média populacional, a variância amostral corrigida, a variância estimada da média e o erro-padrão são dados por:</p>
+  <div class="eq" data-eq="e4" data-n="(4)"></div>
+  <p>Para o total populacional de moradores, emprega-se o estimador de expansão simples <i class="m">T̂</i><sub>moradores</sub> = <i class="m">N</i> · <i class="m">ȳ</i><sub>tam</sub>, com <i class="m">V̂</i>(<i class="m">T̂</i><sub>moradores</sub>) = <i class="m">N</i>² · <i class="m">V̂</i>(<i class="m">ȳ</i><sub>tam</sub>) e <i class="m">ÊP</i>(<i class="m">T̂</i><sub>moradores</sub>) = <i class="m">N</i> · <i class="m">ÊP</i>(<i class="m">ȳ</i><sub>tam</sub>). Para a proporção populacional <i class="m">P</i><sub>prog</sub> e seu intervalo de 98% de confiança (<i class="m">z</i> = 2,33), utilizam-se:</p>
+  <div class="eq" data-eq="e5" data-n="(5)"></div>
+
+  <h4>Resultados por subitem (<i class="m">n</i> = 600)</h4>
+  <div class="items">
+    <article class="item"><header><h5><b>a</b>Renda média familiar</h5><span class="big">4,4733 SM</span></header>
+      <dl><dt>Soma amostral</dt><dd>Σ<i class="m">y<sub>i,renda</sub></i> = 2.684 SM</dd>
+      <dt>Variância amostral</dt><dd><i class="m">s</i>²<sub>renda</sub> = 10,306466 SM²</dd>
+      <dt>Média</dt><dd><i class="m">ȳ</i><sub>renda</sub> = 2.684 / 600 = 4,4733 SM</dd>
+      <dt>Var. estimada</dt><dd>0,950880 × 10,306466 / 600 = 0,016334 SM²</dd>
+      <dt>Erro-padrão</dt><dd>√0,016334 = 0,1278 SM</dd></dl></article>
+    <article class="item"><header><h5><b>b</b>Tamanho médio das famílias</h5><span class="big">2,8300 mor./dom.</span></header>
+      <dl><dt>Soma amostral</dt><dd>Σ<i class="m">y<sub>i,tam</sub></i> = 1.698 moradores</dd>
+      <dt>Variância amostral</dt><dd><i class="m">s</i>²<sub>tam</sub> = 1,383406</dd>
+      <dt>Média</dt><dd>1.698 / 600 = 2,8300</dd>
+      <dt>Var. estimada</dt><dd>0,950880 × 1,383406 / 600 = 0,002192</dd>
+      <dt>Erro-padrão</dt><dd>√0,002192 = 0,0468 mor./dom.</dd></dl></article>
+    <article class="item"><header><h5><b>c</b>Total de moradores na região</h5><span class="big">34.568,45</span></header>
+      <dl><dt>Estimativa</dt><dd><i class="m">T̂</i><sub>moradores</sub> = 12.215 × 2,8300 = 34.568,45</dd>
+      <dt>Var. estimada</dt><dd>12.215² × 0,002192 = 327.122,93</dd>
+      <dt>Erro-padrão</dt><dd>571,95 moradores</dd></dl></article>
+    <article class="item"><header><h5><b>d</b>Proporção no Prog. Alimentação Popular</h5><span class="big">38,17%</span></header>
+      <dl><dt>Na amostra</dt><dd>229 famílias beneficiárias</dd>
+      <dt>Proporção</dt><dd><i class="m">p̂</i> = 229 / 600 = 0,3817</dd>
+      <dt>Var. estimada</dt><dd>0,950880 × 0,381667 × 0,618333 / 599 = 0,000375 (0,00037463)</dd>
+      <dt>Erro-padrão</dt><dd>0,0194 (1,94 ponto percentual)</dd></dl></article>
+    <article class="item" style="grid-column:1/-1"><header><h5><b>e</b>Intervalo de 98% de confiança para <i class="m">P</i><sub>prog</sub></h5><span class="big">[33,66% ; 42,68%]</span></header>
+      <dl><dt>Cálculo</dt><dd>0,381667 ± 2,33 × 0,019355 = [0,3366 ; 0,4268]</dd>
+      <dt>Amplitude total</dt><dd>9,02 pontos percentuais</dd></dl></article>
+  </div>
+
+  <figure>
+    <span class="cap"><b>Tabela 2</b>Estimativas pontuais, variâncias, erros-padrão e intervalo de confiança sob AAS (<i class="m">n</i> = 600)</span>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>Variável / parâmetro</th><th class="n">Estimativa</th><th class="n">Var. est.</th><th class="n">Erro-padrão</th><th class="n">Real</th><th class="n">Erro rel.</th></tr></thead>
+      <tbody>
+        <tr><td>a)</td><td>Renda média (<i class="m">μ</i><sub>renda</sub>)</td><td class="n">4,4733 SM</td><td class="n">0,016334</td><td class="n">0,1278 SM</td><td class="n">4,5534 SM</td><td class="n">−1,76%</td></tr>
+        <tr><td>b)</td><td>Tamanho médio (<i class="m">μ</i><sub>tam</sub>)</td><td class="n">2,8300 mor.</td><td class="n">0,002192</td><td class="n">0,0468 mor.</td><td class="n">2,7431 mor.</td><td class="n">+3,17%</td></tr>
+        <tr><td>c)</td><td>Total moradores (<i class="m">T</i><sub>moradores</sub>)</td><td class="n">34.568,45</td><td class="n">327.122,93</td><td class="n">571,95</td><td class="n">33.507</td><td class="n">+3,17%</td></tr>
+        <tr><td>d)</td><td>Prop. programa (<i class="m">P</i><sub>prog</sub>)</td><td class="n">0,3817</td><td class="n">0,000375</td><td class="n">0,0194</td><td class="n">0,3871</td><td class="n">−1,41%</td></tr>
+        <tr><td>e)</td><td>IC<sub>98%</sub> para <i class="m">P</i><sub>prog</sub></td><td class="n">[0,3366 ; 0,4268]</td><td class="n">—</td><td class="n">—</td><td class="n">0,3871</td><td class="n">Coberto</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Fonte: Elaboração própria a partir da amostra AAS (<i class="m">n</i> = 600) da base Trabalho_Amostragem_Base_Revisada.xlsx (2026).</p>
+  </figure>
+
+  <p>As estimativas via AAS sem reposição aproximam-se satisfatoriamente dos valores populacionais verdadeiros: o erro relativo foi de −1,76% para a renda média, +3,17% para o tamanho médio familiar e −1,41% (−0,55 ponto percentual) para a proporção atendida pelo programa. O intervalo de 98% de confiança [33,66% ; 42,68%] cobre adequadamente o parâmetro verdadeiro <i class="m">P</i><sub>prog</sub> = 38,71%.</p>
+
+  <figure class="panel">
+    <span class="cap"><b>Figura 1</b>Intervalos de 98% de confiança para <i class="m">P</i><sub>prog</sub> sob AAS e sob AC1S, com o parâmetro real</span>
+    <div class="chartbox" id="ch-ic"></div>
+    <p class="src">Valores das Tabelas 2 e 5. O intervalo da AC1S (Seção 2.4.2) é apresentado aqui para comparação de amplitudes.</p>
+  </figure>
+
+  <div class="calc" id="calc-ic">
+    <h4>Calculadora · IC de uma proporção sob AAS</h4>
+    <p style="margin-top:0;font-size:14.5px;color:var(--muted)">Aplica as expressões (3) e (5). Os valores iniciais são os do trabalho (<i class="m">N</i> = 12.215, <i class="m">n</i> = 600, 229 beneficiárias, <i class="m">z</i> = 2,33). Altere-os para ver como o intervalo reage.</p>
+    <div class="fields">
+      <div class="field"><label for="ic-N">População (<i class="m">N</i>)</label><input id="ic-N" type="number" inputmode="numeric" min="2" step="1" value="12215"></div>
+      <div class="field"><label for="ic-n">Amostra (<i class="m">n</i>)</label><input id="ic-n" type="number" inputmode="numeric" min="2" step="1" value="600"></div>
+      <div class="field"><label for="ic-x">Sucessos na amostra</label><input id="ic-x" type="number" inputmode="numeric" min="0" step="1" value="229"></div>
+      <div class="field"><label for="ic-z">Valor crítico (<i class="m">z</i>)</label><input id="ic-z" type="number" inputmode="decimal" min="0" step="0.01" value="2.33"></div>
+    </div>
+    <div class="err" id="ic-err" role="alert"></div>
+    <div class="out" id="ic-out" aria-live="polite"></div>
+    <div class="chartbox" id="ic-bar" style="margin-top:14px"></div>
+    <p class="verdict" id="ic-verdict"></p>
+  </div>
+</section>
+
+<!-- 2.3 RAZÃO -->
+<section id="s2-3" data-toc="2.3|Estimação por Razão|1|8">
+  <div class="eyebrow"><b>2.3</b><span>Etapa (iii)</span><span class="pg">PDF p. 8–10</span></div>
+  <h3 style="margin-top:0">Estimação por Razão (Variável Auxiliar: Tamanho da Família)</h3>
+  <p>Estima-se o total de indivíduos fumantes (<i class="m">y<sub>i</sub></i> = fumantes<sub><i>i</i></sub>) aproveitando o total populacional censitário de moradores conhecido, <i class="m">T<sub>x</sub></i> = Σ<i class="m">x<sub>i</sub></i> = 33.507 (<i class="m">x<sub>i</sub></i> = tam<sub><i>i</i></sub>), que corresponde à média populacional <i class="m">X̄</i> = <i class="m">T<sub>x</sub></i>/<i class="m">N</i> = 33.507/12.215 = 2,743103 moradores por domicílio. Conforme Cochran (1965, cap. 6) e Silva, Bianchini e Dias (cap. 7), o estimador de razão para <i class="m">R</i> = <i class="m">T<sub>y</sub></i>/<i class="m">T<sub>x</sub></i>, sua variância estimada aproximada e o estimador de razão para o total populacional são:</p>
+  <div class="eq" data-eq="e6" data-n="(6)"></div>
+  <div class="eq" data-eq="e7" data-n="(7)"></div>
+
+  <h4>Resultados (<i class="m">n</i> = 600)</h4>
+  <div class="items">
+    <article class="item" style="grid-column:1/-1"><header><h5><b>a</b>Razão <i class="m">R̂</i> e variância estimada <i class="m">V̂</i>(<i class="m">R̂</i>)</h5><span class="big">0,679623</span></header>
+      <dl><dt>Amostra</dt><dd>Σ<i class="m">y<sub>i</sub></i> = 1.154 fumantes (<i class="m">ȳ</i> = 1,923333); Σ<i class="m">x<sub>i</sub></i> = 1.698 moradores (<i class="m">x̄</i> = 2,830000)</dd>
+      <dt>Razão</dt><dd><i class="m">R̂</i> = 1.154 / 1.698 = 0,679623 fumantes por morador (parâmetro <i class="m">R</i> = 0,685021)</dd>
+      <dt>Resíduos</dt><dd><i class="m">e<sub>i</sub></i> = <i class="m">y<sub>i</sub></i> − <i class="m">R̂ x<sub>i</sub></i>, com <i class="m">s</i>²<sub><i>e</i></sub> = 0,714290</dd>
+      <dt>Var. estimada</dt><dd><i class="m">V̂</i>(<i class="m">R̂</i>) = 0,950880 × 0,714290 / (600 × 2,743103²) = 0,00015044 (ou 0,000150)</dd>
+      <dt>Erro-padrão</dt><dd><i class="m">ÊP</i>(<i class="m">R̂</i>) = 0,012265</dd></dl>
+      <details style="margin:14px 0 0"><summary>Observação do trabalho sobre o denominador</summary><div class="in"><p>Caso se substituísse <i class="m">X̄</i>² pela média amostral <i class="m">x̄</i>² = 2,83², encontrar-se-ia <i class="m">V̂</i>(<i class="m">R̂</i>) = 0,00014134 e <i class="m">ÊP</i>(<i class="m">R̂</i>) = 0,011889.</p></div></details></article>
+    <article class="item"><header><h5><b>b</b>Total de fumantes via razão</h5><span class="big">22.772,13</span></header>
+      <dl><dt>Estimativa</dt><dd>0,679623 × 33.507 = 22.772,13 fumantes</dd>
+      <dt>Var. estimada</dt><dd>33.507² × 0,00015044 = 168.902,50</dd>
+      <dt>Erro-padrão</dt><dd>√168.902,50 = 410,98 fumantes</dd></dl></article>
+    <article class="item"><header><h5><b>c</b>Comparação com a expansão simples</h5><span class="big">23.493,52</span></header>
+      <dl><dt>Estimativa</dt><dd><i class="m">T̂</i><sub><i>y</i>,AAS</sub> = 12.215 × 1,923333 = 23.493,52 fumantes</dd>
+      <dt>Variância amostral</dt><dd><i class="m">s</i>²<sub><i>y</i></sub> = 1,049204</dd>
+      <dt>Var. estimada</dt><dd>12.215² × 0,950880 × 1,049204 / 600 = 248.096,97</dd>
+      <dt>Erro-padrão</dt><dd>498,09 fumantes</dd></dl></article>
+  </div>
+
+  <figure>
+    <span class="cap"><b>Tabela 3</b>Comparação entre o estimador de razão e o estimador de expansão simples (AAS) para o total de fumantes</span>
+    <div class="scroll"><table>
+      <thead><tr><th>Método de estimação</th><th class="n">Estimativa</th><th class="n">Erro amostral</th><th class="n">Erro rel.</th><th class="n">Var. est.</th><th class="n">EP</th><th class="n">EPA</th></tr></thead>
+      <tbody>
+        <tr><td>Parâmetro real (<i class="m">T</i><sub>fumantes</sub>)</td><td class="n">22.953,00</td><td class="n">0,00</td><td class="n">0,00%</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>Expansão simples (<i class="m">T̂</i><sub><i>y</i>,AAS</sub>)</td><td class="n">23.493,52</td><td class="n">+540,52</td><td class="n">+2,35%</td><td class="n">248.096,97</td><td class="n">498,09</td><td class="n">1,0000</td></tr>
+        <tr><td>Estimação por razão (<i class="m">T̂</i><sub><i>y</i>,razão</sub>)</td><td class="n">22.772,13</td><td class="n">−180,87</td><td class="n">−0,79%</td><td class="n">168.902,50</td><td class="n">410,98</td><td class="n">0,6808</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Fonte: Elaboração própria a partir da amostra AAS (<i class="m">n</i> = 600) da base Trabalho_Amostragem_Base_Revisada.xlsx (2026). EPA: efeito do plano amostral, razão entre a variância do método e a da AAS.</p>
+  </figure>
+
+  <p>Os dados da Tabela 3 confirmam que o estimador de razão reduziu a variância em <strong>31,92%</strong> (<i class="m">EPA</i> = 0,6808) e diminuiu o erro relativo diante do parâmetro real de +2,35% (+540,52 fumantes) para −0,79% (−180,87 fumantes).</p>
+
+  <details><summary>Por que a razão superou a expansão simples nesta amostra</summary><div class="in">
+    <p>Teoricamente, conforme Cochran (1965, seção 6.5), a estimação por razão supera a expansão simples sempre que a correlação <i class="m">ρ</i> entre as variáveis <i class="m">y</i> e <i class="m">x</i> satisfaz <i class="m">ρ</i> &gt; ½ · <i class="m">CV</i>(<i class="m">x</i>)/<i class="m">CV</i>(<i class="m">y</i>).</p>
+    <p>Na amostra analisada, verificou-se correlação linear positiva expressiva de <i class="m">r<sub>xy</sub></i> = 0,5947 entre o número de fumantes e o tamanho da família, superando amplamente o limiar crítico ½ · 0,4156/0,5326 = 0,3902.</p>
+    <p>Além disso, como a amostra AAS selecionou domicílios ligeiramente maiores que a média populacional (<i class="m">x̄</i> = 2,8300 &gt; <i class="m">X̄</i> = 2,7431), a expansão simples superestimou <i class="m">T</i><sub>fumantes</sub>, enquanto a razão corrigiu esse desvio ao ancorar a taxa no total censitário <i class="m">T<sub>x</sub></i> = 33.507.</p>
+  </div></details>
+</section>
+
+<!-- 2.4 AC1S -->
+<section id="s2-4" data-toc="2.4|Amostragem Conglomerada (AC1S)|1|10">
+  <div class="eyebrow"><b>2.4</b><span>Etapa (iv)</span><span class="pg">PDF p. 10–13</span></div>
+  <h3 style="margin-top:0">Amostragem Conglomerada em Um Estágio (AC1S)</h3>
+</section>
+
+<section id="s2-4-1" data-toc="2.4.1|Plano amostral e sorteio (Item a)|2|10" style="padding-top:20px">
+  <h4 style="margin-top:0">2.4.1 · Descrição do plano amostral e sorteio das localidades (Item a)</h4>
+  <p>Na AC1S, a população de <i class="m">N</i> = 12.215 domicílios está particionada em <i class="m">A</i> = 7 Unidades Primárias de Amostragem (conglomerados) correspondentes às localidades geográficas (<code>LocalidadeA</code> a <code>LocalidadeG</code>). Sorteiam-se <i class="m">a</i> = 3 localidades por AAS sem reposição (<i class="m">f<sub>c</sub></i> = <i class="m">a</i>/<i class="m">A</i> = 3/7 = 0,428571; 1 − <i class="m">f<sub>c</sub></i> = 4/7 = 0,571429) e investigam-se integralmente todos os <i class="m">M<sub>i</sub></i> domicílios das localidades selecionadas.</p>
+  <p>Ordenando alfabeticamente as sete localidades em Python e utilizando o gerador <code>np.random.default_rng(42)</code> com semente fixa igual a 42, foram sorteadas <strong>LocalidadeA</strong> (<i class="m">M</i><sub>1</sub> = 1.870), <strong>LocalidadeE</strong> (<i class="m">M</i><sub>2</sub> = 1.678) e <strong>LocalidadeG</strong> (<i class="m">M</i><sub>3</sub> = 1.711), totalizando <i class="m">m</i> = 5.259 domicílios observados na amostra.</p>
+
+  <figure>
+    <span class="cap"><b>Tabela 4</b>Caracterização populacional dos sete conglomerados (localidades) e seleção na amostra AC1S</span>
+    <div class="scroll"><table>
+      <thead><tr><th>Localidade</th><th class="n">Dom. (<i class="m">M<sub>i</sub></i>)</th><th class="n">Tot. renda</th><th class="n">Tot. mor.</th><th class="n">Tot. prog.</th><th class="n">Média renda</th><th class="n">Prop. prog.</th><th>Situação</th></tr></thead>
+      <tbody>
+        <tr><td>LocalidadeA</td><td class="n">1.870</td><td class="n">8.624</td><td class="n">5.191</td><td class="n">729</td><td class="n">4,6118</td><td class="n">0,3898</td><td><span class="tag s">Sorteada</span></td></tr>
+        <tr><td>LocalidadeB</td><td class="n">1.811</td><td class="n">8.104</td><td class="n">4.897</td><td class="n">720</td><td class="n">4,4749</td><td class="n">0,3976</td><td><span class="tag">Não sorteada</span></td></tr>
+        <tr><td>LocalidadeC</td><td class="n">1.739</td><td class="n">7.895</td><td class="n">4.871</td><td class="n">664</td><td class="n">4,5400</td><td class="n">0,3818</td><td><span class="tag">Não sorteada</span></td></tr>
+        <tr><td>LocalidadeD</td><td class="n">1.664</td><td class="n">7.526</td><td class="n">4.549</td><td class="n">661</td><td class="n">4,5228</td><td class="n">0,3972</td><td><span class="tag">Não sorteada</span></td></tr>
+        <tr><td>LocalidadeE</td><td class="n">1.678</td><td class="n">7.568</td><td class="n">4.502</td><td class="n">654</td><td class="n">4,5101</td><td class="n">0,3897</td><td><span class="tag s">Sorteada</span></td></tr>
+        <tr><td>LocalidadeF</td><td class="n">1.742</td><td class="n">8.042</td><td class="n">4.736</td><td class="n">642</td><td class="n">4,6165</td><td class="n">0,3685</td><td><span class="tag">Não sorteada</span></td></tr>
+        <tr><td>LocalidadeG</td><td class="n">1.711</td><td class="n">7.861</td><td class="n">4.761</td><td class="n">659</td><td class="n">4,5944</td><td class="n">0,3852</td><td><span class="tag s">Sorteada</span></td></tr>
+        <tr class="total"><td>Total/Média</td><td class="n">12.215</td><td class="n">55.620</td><td class="n">33.507</td><td class="n">4.729</td><td class="n">4,5534</td><td class="n">0,3871</td><td><span class="tag s"><i class="m">a</i> = 3 (<i class="m">m</i> = 5.259)</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Fonte: Elaboração própria com base na planilha Trabalho_Amostragem_Base_Revisada.xlsx (2026). Nota: <i class="m">M̄</i> = 12.215/7 = 1.745 domicílios.</p>
+  </figure>
+
+  <p>Os conglomerados possuem tamanhos <i class="m">M<sub>i</sub></i> desiguais (entre 1.664 e 1.870 domicílios, com média populacional <i class="m">M̄</i> = 12.215/7 = 1.745), mas exibem médias internas de renda (4,4749 a 4,6165 SM) e proporções de atendimento no programa (36,85% a 39,76%) muito homogêneas entre si.</p>
+
+  <figure class="panel">
+    <span class="cap"><b>Figura 2</b>As sete localidades: tamanho desigual, perfis parecidos</span>
+    <div class="chip-row" role="group" aria-label="Métrica exibida">
+      <button class="chip" type="button" data-m="M" aria-pressed="true">Domicílios (<i class="m">M<sub>i</sub></i>)</button>
+      <button class="chip" type="button" data-m="R" aria-pressed="false">Média de renda (SM)</button>
+      <button class="chip" type="button" data-m="P" aria-pressed="false">Proporção no programa</button>
+    </div>
+    <div class="legend"><span><i class="l-ac"></i>Sorteada</span><span><i class="l-off"></i>Não sorteada</span></div>
+    <div class="chartbox" id="ch-loc"></div>
+    <p class="src">Valores da Tabela 4. As barras partem de zero.</p>
+  </figure>
+</section>
+
+<section id="s2-4-2" data-toc="2.4.2|Estimativas, variâncias e IC (Itens b e c)|2|11" style="padding-top:20px">
+  <h4 style="margin-top:0">2.4.2 · Estimativas, variâncias e intervalo de confiança sob AC1S (Itens b e c)</h4>
+  <p>Seja <i class="m">Y<sub>i</sub></i> = Σ<sub><i>j</i>=1</sub><sup><i>M<sub>i</sub></i></sup> <i class="m">y<sub>ij</sub></i> o total da variável de interesse no conglomerado <i class="m">i</i>. Para o total populacional de moradores, emprega-se o estimador de Horvitz-Thompson; para médias por domicílio e proporção, aplica-se o estimador de razão para conglomerados de tamanhos desiguais (COCHRAN, 1965, cap. 9; SILVA; BIANCHINI; DIAS, cap. 11):</p>
+  <div class="eq" data-eq="e8" data-n="(8)"></div>
+  <div class="eq" data-eq="e9" data-n="(9)"></div>
+  <p>Substituindo os totais das três localidades sorteadas (Σ<i class="m">M<sub>i</sub></i> = 5.259; Σ<i class="m">Y</i><sub><i>i</i>,renda</sub> = 24.053; Σ<i class="m">Y</i><sub><i>i</i>,tam</sub> = 14.454; Σ<i class="m">Y</i><sub><i>i</i>,prog</sub> = 2.042) e <i class="m">M̄</i> = 1.745, obtêm-se os resultados da Tabela 5. Para o item c), o intervalo de 98% de confiança para <i class="m">P</i><sub>prog</sub> sob AC1S resulta em 0,388287 ± 2,33 × 0,001162 = <strong>[0,3856 ; 0,3910]</strong> (38,56% a 39,10%, amplitude de apenas 0,54 ponto percentual).</p>
+
+  <figure>
+    <span class="cap"><b>Tabela 5</b>Estimativas pontuais, variâncias, erros-padrão e intervalo de confiança sob AC1S (<i class="m">a</i> = 3; <i class="m">m</i> = 5.259)</span>
+    <div class="scroll"><table>
+      <thead><tr><th>Parâmetro</th><th>Estimador</th><th class="n">Estimativa</th><th class="n">Var. est.</th><th class="n">EP</th><th class="n">Real</th><th class="n">Erro rel.</th></tr></thead>
+      <tbody>
+        <tr><td>Renda média (<i class="m">μ</i><sub>renda</sub>)</td><td>Razão (<i class="m">μ̂</i><sub>AC1S</sub>)</td><td class="n">4,5737 SM</td><td class="n">0,000554</td><td class="n">0,0235 SM</td><td class="n">4,5534 SM</td><td class="n">+0,45%</td></tr>
+        <tr><td>Tamanho médio (<i class="m">μ</i><sub>tam</sub>)</td><td>Razão (<i class="m">μ̂</i><sub>AC1S</sub>)</td><td class="n">2,7484 mor.</td><td class="n">0,000567</td><td class="n">0,0238 mor.</td><td class="n">2,7431 mor.</td><td class="n">+0,19%</td></tr>
+        <tr><td>Tot. moradores (<i class="m">T</i><sub>moradores</sub>)</td><td>Horvitz-Thompson</td><td class="n">33.726,00</td><td class="n">1.130.425,33</td><td class="n">1.063,21</td><td class="n">33.507</td><td class="n">+0,65%</td></tr>
+        <tr><td>Prop. prog. (<i class="m">P</i><sub>prog</sub>)</td><td>Razão (<i class="m">p̂</i><sub>AC1S</sub>)</td><td class="n">0,3883</td><td class="n">0,000001</td><td class="n">0,0012</td><td class="n">0,3871</td><td class="n">+0,30%</td></tr>
+        <tr><td>IC<sub>98%</sub> para <i class="m">P</i><sub>prog</sub></td><td>Razão ± 2,33 · <i class="m">ÊP</i></td><td class="n">[0,3856 ; 0,3910]</td><td class="n">—</td><td class="n">—</td><td class="n">0,3871</td><td class="n">Coberto</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Fonte: Elaboração própria a partir do sorteio AC1S (semente 42: LocalidadeA, LocalidadeE e LocalidadeG) (2026).</p>
+  </figure>
+
+  <p>Os resultados revelam um contraste metodológico relevante: os estimadores de razão para renda média, tamanho médio e proporção apresentam variâncias muito reduzidas e erros relativos inferiores a 0,5%, ao passo que o estimador de Horvitz-Thompson para o total de moradores exibe variância elevada (<i class="m">V̂</i> = 1.130.425,33).</p>
+</section>
+
+<section id="s2-4-3" data-toc="2.4.3|Justificativa formal dos estimadores (Item d)|2|12" style="padding-top:20px">
+  <h4 style="margin-top:0">2.4.3 · Justificativa formal dos estimadores empregados (Item d)</h4>
+  <div class="items two">
+    <article class="item"><header><h5>Totais: Horvitz-Thompson</h5></header>
+      <p style="font-size:14.5px;margin:10px 0 0">Sob AAS sem reposição de <i class="m">a</i> dentre <i class="m">A</i> conglomerados, a probabilidade de inclusão de primeira ordem de cada UPA é constante e conhecida (<i class="m">π<sub>i</sub></i> = <i class="m">a</i>/<i class="m">A</i> = 3/7). Assim, o estimador <i class="m">T̂</i><sub>HT</sub> = Σ<sub><i>i</i>∈<i>s</i></sub> <i class="m">Y<sub>i</sub></i>/<i class="m">π<sub>i</sub></i> = (<i class="m">A</i>/<i class="m">a</i>) Σ<sub><i>i</i>=1</sub><sup><i>a</i></sup> <i class="m">Y<sub>i</sub></i> é exatamente não-viesado para o total populacional <i class="m">T<sub>y</sub></i>, independentemente da desigualdade nos tamanhos <i class="m">M<sub>i</sub></i> dos conglomerados (SILVA; BIANCHINI; DIAS, cap. 11).</p></article>
+    <article class="item"><header><h5>Médias e proporções: razão</h5></header>
+      <p style="font-size:14.5px;margin:10px 0 0">Para estimar médias ou proporções por domicílio (<i class="m">μ<sub>y</sub></i> = <i class="m">T<sub>y</sub></i>/<i class="m">N</i>), o estimador não-viesado <i class="m">μ̂</i><sub>HT</sub> = <i class="m">T̂</i><sub>HT</sub>/<i class="m">N</i> sofreria alta variância, porque o total do conglomerado <i class="m">Y<sub>i</sub></i> = <i class="m">M<sub>i</sub></i><i class="m">Ȳ<sub>i</sub></i> varia proporcionalmente ao seu tamanho <i class="m">M<sub>i</sub></i>, mesmo que todas as localidades possuam médias internas idênticas.</p></article>
+  </div>
+  <p>O estimador de razão <i class="m">μ̂</i><sub>AC1S</sub> = Σ<i class="m">Y<sub>i</sub></i> / Σ<i class="m">M<sub>i</sub></i> divide o total estimado de <i class="m">y</i> pelo total estimado de domicílios <i class="m">N̂</i> = (<i class="m">A</i>/<i class="m">a</i>) Σ<i class="m">M<sub>i</sub></i>. Desse modo, os resíduos <i class="m">e<sub>i</sub></i> = <i class="m">Y<sub>i</sub></i> − <i class="m">μ̂</i><sub>AC1S</sub><i class="m">M<sub>i</sub></i> refletem apenas diferenças nas médias internas entre localidades, eliminando a variabilidade proveniente dos tamanhos <i class="m">M<sub>i</sub></i> desiguais e reduzindo drasticamente o erro quadrático médio (COCHRAN, 1965, seção 9.11).</p>
+</section>
+
+<!-- 2.5 AE -->
+<section id="s2-5" data-toc="2.5|Planejamento da Amostragem Estratificada (AE)|1|13">
+  <div class="eyebrow"><b>2.5</b><span>Etapa (v)</span><span class="pg">PDF p. 13–14</span></div>
+  <h3 style="margin-top:0">Planejamento de Amostragem Estratificada (AE)</h3>
+</section>
+
+<section id="s2-5-1" data-toc="2.5.1|Variável estratificadora (Item a)|2|13" style="padding-top:20px">
+  <h4 style="margin-top:0">2.5.1 · Escolha estatística da variável estratificadora (Item a)</h4>
+  <p>Para maximizar a precisão na estimação da renda média familiar, deve-se escolher uma variável de estratificação capaz de particionar a população em <i class="m">H</i> estratos internamente homogêneos (baixa variância dentro, <i class="m">S<sub>h</sub></i>²) e bem diferenciados entre si quanto às médias <i class="m">μ<sub>h</sub></i>. Pela decomposição da soma total de quadrados (<i class="m">SQT</i> = <i class="m">SQD</i> + <i class="m">SQE</i> = 129.240,89), o coeficiente <i class="m">η</i>² = <i class="m">SQE</i>/<i class="m">SQT</i> mede a proporção da variância total da renda explicada pelos estratos, enquanto a variância teórica da média estratificada sob alocação proporcional (<i class="m">n<sub>h</sub></i> = <i class="m">n</i> · <i class="m">W<sub>h</sub></i>, com <i class="m">W<sub>h</sub></i> = <i class="m">N<sub>h</sub></i>/<i class="m">N</i>) é dada por (COCHRAN, 1965, cap. 5; SILVA; BIANCHINI; DIAS, cap. 12):</p>
+  <div class="eq" data-eq="e10" data-n="(10)"></div>
+
+  <figure>
+    <span class="cap"><b>Tabela 6</b>Avaliação estatística das variáveis candidatas à estratificação da renda familiar (<i class="m">N</i> = 12.215; <i class="m">n</i> = 600)</span>
+    <div class="scroll"><table>
+      <thead><tr><th>Variável</th><th class="n">Estratos (<i class="m">H</i>)</th><th class="n">SQ dentro</th><th class="n">SQ entre</th><th class="n"><i class="m">η</i>²</th><th class="n">Σ <i class="m">W<sub>h</sub>S<sub>h</sub></i>²</th><th class="n"><i class="m">V</i>(ȳ<sub>est,prop</sub>)</th><th class="n">EPA vs. AAS</th></tr></thead>
+      <tbody>
+        <tr><td><code>local</code></td><td class="n">7</td><td class="n">129.208,53</td><td class="n">32,36</td><td class="n">0,03%<span class="mb" style="--w:2px"></span></td><td class="n">10,5839</td><td class="n">0,016773</td><td class="n">1,0002</td></tr>
+        <tr><td><code>sexo</code></td><td class="n">2</td><td class="n">129.234,06</td><td class="n">6,84</td><td class="n">0,01%<span class="mb" style="--w:2px"></span></td><td class="n">10,5818</td><td class="n">0,016770</td><td class="n">1,0000</td></tr>
+        <tr class="total"><td><code>ensino</code></td><td class="n">4</td><td class="n">57.349,39</td><td class="n">71.891,51</td><td class="n">55,63%<span class="mb" style="--w:56px"></span></td><td class="n">4,6968</td><td class="n">0,007443</td><td class="n">0,4439</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Fonte: Elaboração própria com base nos dados populacionais da planilha Trabalho_Amostragem_Base_Revisada.xlsx (2026).</p>
+  </figure>
+
+  <p>A Tabela 6 evidencia que a variável recomendada é <strong><code>ensino</code></strong> (grau de instrução do respondente). Enquanto <code>local</code> e <code>sexo</code> explicam menos de 0,05% da variância total da renda, resultando em ganho nulo sobre a AAS (<i class="m">EPA</i> ≈ 1,00), <code>ensino</code> explica <strong>55,63%</strong> da variabilidade populacional da renda e reduz a variância teórica do estimador de 0,016769 (AAS) para 0,007443, uma redução de <strong>55,61%</strong> na variância (<i class="m">EPA</i> = 0,4439) para o mesmo tamanho amostral <i class="m">n</i> = 600.</p>
+
+  <figure class="panel">
+    <span class="cap"><b>Figura 3</b>Efeito do plano amostral (EPA) frente à AAS</span>
+    <div class="legend"><span><i class="l-rz"></i>Estimador de razão (Seção 2.3)</span><span><i class="l-ae"></i>Estratificação (Seção 2.5.1)</span></div>
+    <div class="chartbox" id="ch-epa"></div>
+    <p class="src">EPA = razão entre variâncias; valores abaixo de 1 indicam ganho de precisão sobre a AAS com o mesmo <i class="m">n</i> = 600. Valores das Tabelas 3 e 6.</p>
+  </figure>
+</section>
+
+<section id="s2-5-2" data-toc="2.5.2|Alocação proporcional (Item b)|2|14" style="padding-top:20px">
+  <h4 style="margin-top:0">2.5.2 · Alocação proporcional da amostra (<i class="m">n</i> = 600) entre os estratos (Item b)</h4>
+  <p>Aplicando a fórmula da alocação proporcional <i class="m">n<sub>h</sub></i> = <i class="m">n</i> · <i class="m">N<sub>h</sub></i>/<i class="m">N</i> para <i class="m">n</i> = 600 domicílios e empregando o método dos maiores restos para o arredondamento inteiro, obtém-se a distribuição da Tabela 7.</p>
+
+  <figure>
+    <span class="cap"><b>Tabela 7</b>Distribuição populacional dos estratos de escolaridade (<code>ensino</code>) e alocação proporcional para <i class="m">n</i> = 600</span>
+    <div class="scroll"><table>
+      <thead><tr><th>Estrato (ensino)</th><th class="n">Pop. (<i class="m">N<sub>h</sub></i>)</th><th class="n">Peso (<i class="m">W<sub>h</sub></i>)</th><th class="n">Média (<i class="m">μ<sub>h</sub></i>)</th><th class="n">Var. (<i class="m">S<sub>h</sub></i>²)</th><th class="n"><i class="m">n<sub>h</sub></i> exato</th><th class="n"><i class="m">n<sub>h</sub></i> alocado</th></tr></thead>
+      <tbody>
+        <tr><td><code>fundamental</code></td><td class="n">1.723</td><td class="n">0,1411 (14,11%)</td><td class="n">2,0377 SM</td><td class="n">0,6577</td><td class="n">84,6336</td><td class="n">84</td></tr>
+        <tr><td><code>medio</code></td><td class="n">5.247</td><td class="n">0,4296 (42,96%)</td><td class="n">3,0294 SM</td><td class="n">1,2164</td><td class="n">257,7323</td><td class="n">258</td></tr>
+        <tr><td><code>superior</code></td><td class="n">3.460</td><td class="n">0,2833 (28,33%)</td><td class="n">5,5087 SM</td><td class="n">8,3500</td><td class="n">169,9550</td><td class="n">170</td></tr>
+        <tr><td><code>posgraduado</code></td><td class="n">1.785</td><td class="n">0,1461 (14,61%)</td><td class="n">9,6101 SM</td><td class="n">11,7447</td><td class="n">87,6791</td><td class="n">88</td></tr>
+        <tr class="total"><td>Total</td><td class="n">12.215</td><td class="n">1,0000 (100,00%)</td><td class="n">4,5534 SM</td><td class="n">10,5814</td><td class="n">600,0000</td><td class="n">600</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Fonte: Elaboração própria com base na aba População-aTrabalhar de Trabalho_Amostragem_Base_Revisada.xlsx (2026).</p>
+  </figure>
+
+  <p>A Tabela 7 ilustra o acentuado gradiente de renda por nível de escolaridade (de 2,0377 SM no ensino fundamental até 9,6101 SM na pós-graduação) e a elevada homogeneidade interna nos estratos <code>fundamental</code> (<i class="m">S</i><sub>1</sub>² = 0,6577) e <code>medio</code> (<i class="m">S</i><sub>2</sub>² = 1,2164), que concentram 57,06% da população.</p>
+
+  <figure class="panel">
+    <span class="cap"><b>Figura 4</b>Renda média por estrato de escolaridade e amostra alocada</span>
+    <div class="chartbox" id="ch-strata"></div>
+    <p class="src">Valores da Tabela 7. As barras partem de zero.</p>
+  </figure>
+
+  <div class="calc" id="calc-aloc">
+    <h4>Calculadora · Alocação proporcional pelos maiores restos</h4>
+    <p style="margin-top:0;font-size:14.5px;color:var(--muted)">Usa as populações <i class="m">N<sub>h</sub></i> da Tabela 7. Com <i class="m">n</i> = 600 reproduz a coluna “<i class="m">n<sub>h</sub></i> alocado”.</p>
+    <div class="fields" style="max-width:260px">
+      <div class="field"><label for="al-n">Tamanho da amostra (<i class="m">n</i>)</label><input id="al-n" type="number" inputmode="numeric" min="1" max="12215" step="1" value="600"></div>
+    </div>
+    <div class="err" id="al-err" role="alert"></div>
+    <div class="scroll" style="margin-top:14px"><table style="min-width:480px">
+      <thead><tr><th>Estrato</th><th class="n"><i class="m">N<sub>h</sub></i></th><th class="n"><i class="m">n<sub>h</sub></i> exato</th><th class="n">Parte inteira</th><th class="n"><i class="m">n<sub>h</sub></i> alocado</th></tr></thead>
+      <tbody id="al-body" aria-live="polite"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- 2.6 -->
+<section id="s2-6" data-toc="2.6|Síntese e Análise Comparativa|1|14">
+  <div class="eyebrow"><b>2.6</b><span>Etapa (vi)</span><span class="pg">PDF p. 14–16</span></div>
+  <h3 style="margin-top:0">Síntese e Análise Comparativa</h3>
+  <p>A Tabela 8 confronta os verdadeiros parâmetros populacionais com os resultados obtidos nos diferentes planos amostrais analisados, incluindo o erro relativo percentual de cada estimativa.</p>
+
+  <figure>
+    <span class="cap"><b>Tabela 8</b>Síntese comparativa entre parâmetros populacionais e planos amostrais avaliados</span>
+    <div class="chip-row" role="group" aria-label="Filtrar por parâmetro" id="t8-filter">
+      <button class="chip" type="button" data-p="all" aria-pressed="true">Todos</button>
+      <button class="chip" type="button" data-p="renda" aria-pressed="false"><i class="m">μ</i> renda</button>
+      <button class="chip" type="button" data-p="tam" aria-pressed="false"><i class="m">μ</i> tam</button>
+      <button class="chip" type="button" data-p="mor" aria-pressed="false"><i class="m">T</i> moradores</button>
+      <button class="chip" type="button" data-p="prog" aria-pressed="false"><i class="m">P</i> prog</button>
+      <button class="chip" type="button" data-p="fum" aria-pressed="false"><i class="m">T</i> fumantes</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Parâmetro</th><th class="n">Real</th><th>Plano / estimador</th><th class="n">Estimativa</th><th class="n">Erro rel.</th><th class="n">Variância</th><th class="n">EP</th></tr></thead>
+      <tbody>
+        <tr class="grp" data-p="renda"><td><i class="m">μ</i><sub>renda</sub></td><td class="n">4,5534</td><td>AAS (<i class="m">n</i> = 600)</td><td class="n">4,4733</td><td class="n">−1,76%</td><td class="n">0,016334</td><td class="n">0,1278</td></tr>
+        <tr data-p="renda"><td><i class="m">μ</i><sub>renda</sub></td><td class="n">4,5534</td><td>AC1S – Razão (<i class="m">m</i> = 5.259)</td><td class="n">4,5737</td><td class="n">+0,45%</td><td class="n">0,000554</td><td class="n">0,0235</td></tr>
+        <tr data-p="renda"><td><i class="m">μ</i><sub>renda</sub></td><td class="n">4,5534</td><td>AE Prop. (<i class="m">n</i> = 600, <code>ensino</code>)*</td><td class="n">—</td><td class="n">—</td><td class="n">0,007443*</td><td class="n">0,0863*</td></tr>
+        <tr class="grp" data-p="tam"><td><i class="m">μ</i><sub>tam</sub></td><td class="n">2,7431</td><td>AAS (<i class="m">n</i> = 600)</td><td class="n">2,8300</td><td class="n">+3,17%</td><td class="n">0,002192</td><td class="n">0,0468</td></tr>
+        <tr data-p="tam"><td><i class="m">μ</i><sub>tam</sub></td><td class="n">2,7431</td><td>AC1S – Razão (<i class="m">m</i> = 5.259)</td><td class="n">2,7484</td><td class="n">+0,19%</td><td class="n">0,000567</td><td class="n">0,0238</td></tr>
+        <tr class="grp" data-p="mor"><td><i class="m">T</i><sub>moradores</sub></td><td class="n">33.507</td><td>AAS – Expansão (<i class="m">n</i> = 600)</td><td class="n">34.568,45</td><td class="n">+3,17%</td><td class="n">327.122,93</td><td class="n">571,95</td></tr>
+        <tr data-p="mor"><td><i class="m">T</i><sub>moradores</sub></td><td class="n">33.507</td><td>AC1S – Horvitz-Thompson (<i class="m">a</i> = 3)</td><td class="n">33.726,00</td><td class="n">+0,65%</td><td class="n">1.130.425,33</td><td class="n">1.063,21</td></tr>
+        <tr class="grp" data-p="prog"><td><i class="m">P</i><sub>prog</sub></td><td class="n">0,3871</td><td>AAS (<i class="m">n</i> = 600)</td><td class="n">0,3817</td><td class="n">−1,41%</td><td class="n">0,000375</td><td class="n">0,0194</td></tr>
+        <tr data-p="prog"><td><i class="m">P</i><sub>prog</sub></td><td class="n">0,3871</td><td>AC1S – Razão (<i class="m">m</i> = 5.259)</td><td class="n">0,3883</td><td class="n">+0,30%</td><td class="n">0,000001</td><td class="n">0,0012</td></tr>
+        <tr class="grp" data-p="fum"><td><i class="m">T</i><sub>fumantes</sub></td><td class="n">22.953</td><td>AAS – Expansão (<i class="m">n</i> = 600)</td><td class="n">23.493,52</td><td class="n">+2,35%</td><td class="n">248.096,97</td><td class="n">498,09</td></tr>
+        <tr data-p="fum"><td><i class="m">T</i><sub>fumantes</sub></td><td class="n">22.953</td><td>Razão com <i class="m">T<sub>x</sub></i> (<i class="m">n</i> = 600)</td><td class="n">22.772,13</td><td class="n">−0,79%</td><td class="n">168.902,50</td><td class="n">410,98</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Fonte: Elaboração própria (2026). *Nota: na AE, os valores referem-se à variância e ao erro-padrão teóricos obtidos na etapa de planejamento.</p>
+  </figure>
+
+  <figure class="panel">
+    <span class="cap"><b>Figura 5</b>Erro relativo de cada estimativa frente ao parâmetro real</span>
+    <div class="legend"><span><i class="l-aas"></i>AAS (<i class="m">n</i> = 600)</span><span><i class="l-ac"></i>AC1S (<i class="m">m</i> = 5.259)</span><span><i class="l-rz"></i>Razão com <i class="m">T<sub>x</sub></i> (<i class="m">n</i> = 600)</span></div>
+    <div class="chartbox" id="ch-err"></div>
+    <p class="src">Erros relativos da Tabela 8, em %. A AE não aparece porque o trabalho apresenta apenas sua variância teórica.</p>
+  </figure>
+
+  <p>Confrontando os planos efetivamente executados para a renda média (<i class="m">μ</i><sub>renda</sub>), o tamanho médio das famílias (<i class="m">μ</i><sub>tam</sub>) e a proporção de famílias no Programa de Alimentação Popular (<i class="m">P</i><sub>prog</sub>), a <strong>Amostragem Conglomerada em Um Estágio (AC1S)</strong> apresentou as menores variâncias estimadas e a maior proximidade numérica aos parâmetros populacionais. Sob a ótica da teoria da amostragem (COCHRAN, 1965, cap. 9), esse desempenho explica-se por duas razões estruturais:</p>
+  <ul class="clean">
+    <li>Ao censear integralmente as <i class="m">a</i> = 3 localidades sorteadas, a AC1S entrevistou <i class="m">m</i> = 5.259 domicílios (43,05% da população), quase nove vezes mais unidades elementares do que os <i class="m">n</i> = 600 domicílios da AAS.</li>
+    <li>Na base estudada, as sete localidades apresentam perfis socioeconômicos muito semelhantes entre si (variância entre conglomerados reduzida e correlação intraclasse próxima de zero), neutralizando a perda de eficiência típica da conglomeração.</li>
+  </ul>
+  <p>Em contrapartida, para o total de moradores (<i class="m">T</i><sub>moradores</sub>), a variância do estimador de Horvitz-Thompson sob AC1S (1.130.425,33) foi mais de três vezes superior à da AAS (327.122,93), uma vez que a desigualdade nos tamanhos <i class="m">M<sub>i</sub></i> das localidades afeta diretamente os totais <i class="m">Y<sub>i</sub></i> das UPAs. Finalmente, comparando delineamentos de mesmo custo amostral (<i class="m">n</i> = 600 domicílios), o uso de variáveis auxiliares demonstrou elevada eficiência: a estimação por razão reduziu em 31,92% a variância do total de fumantes na fase de estimação, enquanto a estratificação proporcional pelo grau de instrução reduziu em 55,61% a variância da renda média na fase de planejamento.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3" data-toc="3|CONSIDERAÇÕES FINAIS|0|16">
+  <div class="eyebrow"><b>3</b><span>Considerações finais</span><span class="pg">PDF p. 16–17</span></div>
+  <h2>Considerações finais</h2>
+  <p class="lede">O trabalho demonstrou empiricamente como a estrutura populacional e o aproveitamento de variáveis auxiliares condicionam o desempenho dos estimadores em populações finitas.</p>
+  <p>Partindo dos parâmetros populacionais exatos de <i class="m">N</i> = 12.215 domicílios, verificou-se que a AAS sem reposição (<i class="m">n</i> = 600) fornece estimativas consistentes e intervalos de confiança bem calibrados, constituindo uma referência sólida para comparações.</p>
+  <p>Os resultados comprovaram ainda que a incorporação de informação auxiliar aumenta expressivamente a precisão estatística sem exigir ampliação da amostra: o uso do total censitário de moradores via estimação por razão reduziu em quase um terço a variância do total estimado de fumantes, e a estratificação proporcional pelo nível de ensino reduziu em mais da metade a variância da renda média familiar. Por sua vez, a análise da AC1S evidenciou a importância de empregar o estimador de razão para neutralizar o efeito dos tamanhos desiguais dos conglomerados sobre médias e proporções, distinguindo-o do estimador de Horvitz-Thompson para totais.</p>
+</section>
+
+<!-- REFERÊNCIAS -->
+<section id="referencias" data-toc="|REFERÊNCIAS|0|18">
+  <div class="eyebrow"><b>—</b><span>Referências</span><span class="pg">PDF p. 18</span></div>
+  <h2>Referências</h2>
+  <ul class="refs" style="margin-top:20px">
+    <li>COCHRAN, W. G. <strong>Técnicas de Amostragem</strong>. Rio de Janeiro: Fundo de Cultura, 1965. Capítulos 3, 5, 6 e 9.</li>
+    <li>SILVA, P. L. N.; BIANCHINI, Z. M.; DIAS, A. J. R. <strong>Amostragem: Teoria e Prática Usando R</strong>. Rio de Janeiro: IBGE / ENCE, 2020. Capítulos 4, 7, 11 e 12.</li>
+  </ul>
+</section>
+
+<!-- APÊNDICE -->
+<section id="apendice" data-toc="|APÊNDICE A · Script Python|0|19">
+  <div class="eyebrow"><b>A</b><span>Apêndice</span><span class="pg">PDF p. 19–23</span></div>
+  <h2>Apêndice A · Script Python para processamento e estimação</h2>
+  <p>O script em Python a seguir foi elaborado para carregar os dados da planilha <code>Trabalho_Amostragem_Base_Revisada.xlsx</code>, filtrar a amostra sorteada, realizar o sorteio reproduzível dos conglomerados e executar todos os cálculos das etapas 1 a 6. Os acentos dos comentários e das mensagens foram mantidos como no PDF, que os omite.</p>
+  <div class="code-wrap">
+    <button class="copy" id="copyCode" type="button">Copiar código</button>
+    <pre class="code" id="code" tabindex="0" aria-label="Script Python, 166 linhas"></pre>
+  </div>
+</section>
+
+<p class="foot">Todo o conteúdo, os números e as fórmulas foram transcritos do PDF “trabalho_Felipe_Borem”. A planilha de dados (<code>Trabalho_Amostragem_Base_Revisada.xlsx</code>) não acompanha o documento, então os cálculos interativos usam apenas valores impressos no trabalho. As ilustrações da Figura 1 e do cabeçalho são visuais, e os gráficos usam os valores das tabelas.</p>
+
+</main>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=(n,d)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=(n,d)=>(n<0?'−':'+')+fmt(Math.abs(n),d);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- MathML builders ---------- */
+const mi=t=>`<mi>${t}</mi>`, mn=t=>`<mn>${t}</mn>`, mo=t=>`<mo>${t}</mo>`, mt=t=>`<mtext>${t}</mtext>`;
+const row=(...x)=>`<mrow>${x.join('')}</mrow>`;
+const sub=(a,b)=>`<msub>${a}${b}</msub>`, sup=(a,b)=>`<msup>${a}${b}</msup>`;
+const frac=(a,b)=>`<mfrac>${a}${b}</mfrac>`;
+const hat=a=>`<mover accent="true">${a}<mo>^</mo></mover>`;
+const bar=a=>`<mover accent="true">${a}<mo>¯</mo></mover>`;
+const sqrt=a=>`<msqrt>${a}</msqrt>`;
+const par=(...x)=>row(mo('('),...x,mo(')'));
+const sum=(lo,hi,b)=>row(`<munderover>${mo('∑')}${lo}${hi}</munderover>`,b);
+const I1=row(mi('i'),mo('='),mn('1'));
+const sumN=b=>sum(I1,mi('N'),b), sumn=b=>sum(I1,mi('n'),b), suma=b=>sum(I1,mi('a'),b);
+const yi=s=>sub(mi('y'),row(mi('i'),mo(','),mt(s)));
+const fpc=(a,b)=>par(mn('1'),mo('−'),frac(mi(a),mi(b)));
+const M=(...rows)=>`<math display="block">${rows[0]}</math>`;
+const T=(sym,s)=>sub(mi(sym),mt(s));
+const Vh=a=>row(hat(mi('V')),par(a));
+const EQ={
+ e1:[row(T('μ','renda'),mo('='),frac(mn('1'),mi('N')),sumN(yi('renda')),mo(',')),row(T('μ','tam'),mo('='),frac(mn('1'),mi('N')),sumN(yi('tam')),mo(',')),row(T('T','moradores'),mo('='),sumN(yi('tam')))],
+ e2:[row(T('P','prog'),mo('='),frac(mn('1'),mi('N')),sumN(yi('prog_alim')),mo(',')),row(T('T','fumantes'),mo('='),sumN(yi('fumantes')),mo(',')),row(mi('R'),mo('='),frac(T('T','fumantes'),T('T','moradores')))],
+ e3:[row(mn('1'),mo('−'),mi('f'),mo('='),mn('1'),mo('−'),frac(mi('n'),mi('N')),mo('='),frac(row(mn('12.215'),mo('−'),mn('600')),mn('12.215')),mo('='),frac(mn('11.615'),mn('12.215')),mo('='),mn('0,950880'))],
+ e4:[row(bar(mi('y')),mo('='),frac(mn('1'),mi('n')),sumn(sub(mi('y'),mi('i'))),mo(',')),
+     row(sup(mi('s'),mn('2')),mo('='),frac(mn('1'),row(mi('n'),mo('−'),mn('1'))),sumn(sup(par(sub(mi('y'),mi('i')),mo('−'),bar(mi('y'))),mn('2')))),
+     row(Vh(bar(mi('y'))),mo('='),fpc('n','N'),frac(sup(mi('s'),mn('2')),mi('n')),mo(','),hat(mt('EP')),par(bar(mi('y'))),mo('='),sqrt(Vh(bar(mi('y')))))],
+ e5:[row(hat(mi('p')),mo('='),frac(mn('1'),mi('n')),sumn(yi('prog_alim')),mo(',')),
+     row(Vh(hat(mi('p'))),mo('='),fpc('n','N'),frac(row(hat(mi('p')),par(mn('1'),mo('−'),hat(mi('p')))),row(mi('n'),mo('−'),mn('1'))),mo(',')),
+     row(sub(mt('IC'),mt('98%')),par(T('P','prog')),mo('='),hat(mi('p')),mo('±'),mn('2,33'),mo('·'),sqrt(Vh(hat(mi('p')))))],
+ e6:[row(hat(mi('R')),mo('='),frac(bar(mi('y')),bar(mi('x'))),mo('='),frac(sumn(sub(mi('y'),mi('i'))),sumn(sub(mi('x'),mi('i')))),mo(',')),
+     row(sub(sup(mi('s'),mn('2')),mi('e')),mo('='),frac(mn('1'),row(mi('n'),mo('−'),mn('1'))),sumn(sup(par(sub(mi('y'),mi('i')),mo('−'),hat(mi('R')),sub(mi('x'),mi('i'))),mn('2')))),
+     row(Vh(hat(mi('R'))),mo('='),fpc('n','N'),frac(sub(sup(mi('s'),mn('2')),mi('e')),row(mi('n'),bar(mi('X')) .replace('<mi>X</mi><mo>¯</mo>','<mi>X</mi><mo>¯</mo>'),)))] ,
+ e7:[row(hat(sub(mi('T'),row(mi('y'),mo(','),mt('razão')))),mo('='),hat(mi('R')),sub(mi('T'),mi('x')),mo(',')),
+     row(Vh(hat(sub(mi('T'),row(mi('y'),mo(','),mt('razão'))))),mo('='),sup(sub(mi('T'),mi('x')),mn('2')),Vh(hat(mi('R'))),mo('='),sup(mi('N'),mn('2')),fpc('n','N'),frac(sub(sup(mi('s'),mn('2')),mi('e')),mi('n')))],
+ e8:[row(hat(T('T','mor,HT')),mo('='),frac(mi('A'),mi('a')),suma(sub(mi('Y'),row(mi('i'),mo(','),mt('tam')))),mo(',')),
+     row(Vh(hat(T('T','mor,HT'))),mo('='),sup(mi('A'),mn('2')),fpc('a','A'),frac(sub(sup(mi('s'),mn('2')),mi('Y')),mi('a')),mo(',')),
+     row(sub(sup(mi('s'),mn('2')),mi('Y')),mo('='),frac(mn('1'),row(mi('a'),mo('−'),mn('1'))),suma(sup(par(sub(mi('Y'),mi('i')),mo('−'),sub(bar(mi('Y')),mi('a'))),mn('2'))))],
+ e9:[row(hat(sub(mi('μ'),mt('AC1S'))),mo('='),frac(suma(sub(mi('Y'),mi('i'))),suma(sub(mi('M'),mi('i')))),mo(',')),
+     row(Vh(hat(sub(mi('μ'),mt('AC1S')))),mo('='),fpc('a','A'),frac(mn('1'),row(mi('a'),sup(bar(mi('M')),mn('2')))),frac(suma(sup(par(sub(mi('Y'),mi('i')),mo('−'),hat(sub(mi('μ'),mt('AC1S'))),sub(mi('M'),mi('i'))),mn('2'))),row(mi('a'),mo('−'),mn('1'))))],
+ e10:[row(mi('V'),par(sub(bar(mi('y')),mt('est,prop'))),mo('='),fpc('n','N'),frac(mn('1'),mi('n')),sum(row(mi('h'),mo('='),mn('1')),mi('H'),row(sub(mi('W'),mi('h')),sub(sup(mi('S'),mn('2')),mi('h')))))]
+};
+/* e6 third formula: build explicitly (denominator n * X-bar squared) */
+EQ.e6[2]=row(Vh(hat(mi('R'))),mo('='),fpc('n','N'),frac(sub(sup(mi('s'),mn('2')),mi('e')),row(mi('n'),sup(bar(mi('X')),mn('2')))));
+$$('.eq[data-eq]').forEach(el=>{
+  const parts=EQ[el.dataset.eq];
+  const body=document.createElement('div'); body.className='eq-body';
+  if(el.dataset.eq==='e1'||el.dataset.eq==='e2'){const r=document.createElement('div');r.className='eq-row';r.innerHTML=parts.map(p=>M(p)).join('');body.appendChild(r);}
+  else body.innerHTML=parts.map(p=>M(p)).join('');
+  const n=document.createElement('span'); n.className='eq-n'; n.textContent=el.dataset.n;
+  el.appendChild(body); el.appendChild(n);
+});
+
+/* ---------- TOC ---------- */
+const toc=$('#toc'); const heads=[];
+$$('section[data-toc]').forEach(s=>{
+  const [num,label,lvl]=s.dataset.toc.split('|');
+  const li=document.createElement('li'); li.className='l'+lvl;
+  const nice=lvl==='0'?label.charAt(0)+label.slice(1).toLowerCase():label;
+  li.innerHTML=`<a href="#${s.id}"><b>${num||'·'}</b><span>${esc(nice)}</span></a>`;
+  toc.appendChild(li); heads.push({el:s,a:li.firstChild});
+});
+const side=$('#side'), scrim=$('#scrim'), openB=$('#openNav'), closeB=$('#closeNav');
+function nav(open){side.classList.toggle('open',open);scrim.classList.toggle('on',open);openB.setAttribute('aria-expanded',open);
+  if(open){const a=$('[aria-current="true"]',side)||$('a',side);a&&a.focus({preventScroll:true});}else if(document.activeElement&&side.contains(document.activeElement)){openB.focus();}}
+openB.addEventListener('click',()=>nav(true)); scrim.addEventListener('click',()=>nav(false));
+toc.addEventListener('click',e=>{if(e.target.closest('a'))nav(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('open'))nav(false)});
+
+/* ---------- scroll: progress + spy ---------- */
+const prog=$('#progress'), topTitle=$('#topTitle'); let tick=false;
+function onScroll(){
+  tick=false;
+  const h=document.documentElement.scrollHeight-innerHeight;
+  prog.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';
+  let cur=null; const line=innerHeight*0.28;
+  for(const h of heads){const r=h.el.getBoundingClientRect(); if(r.top<=line) cur=h;}
+  heads.forEach(h=>{h.a.setAttribute('aria-current',h===cur?'true':'false')});
+  if(cur){topTitle.textContent=cur.a.textContent.replace(/^·?\s*/,'');
+    if(innerWidth>=1040&&cur.a.getBoundingClientRect){const sr=side.getBoundingClientRect(),ar=cur.a.getBoundingClientRect(); if(ar.top<sr.top+40||ar.bottom>sr.bottom-40) side.scrollTop+=ar.top-sr.top-sr.height/2;}}
+  else topTitle.textContent='Planos Amostrais';
+}
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll); onScroll();
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+try{const t=localStorage.getItem('theme'); if(t==='dark'||t==='light') root.dataset.theme=t;}catch(e){}
+const eff=()=>root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+$('#theme').addEventListener('click',()=>{const n=eff()==='dark'?'light':'dark'; root.dataset.theme=n; try{localStorage.setItem('theme',n)}catch(e){} drawDots(1);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>drawDots(1));
+
+/* ---------- hero dots ---------- */
+const cv=$('#dotsCanvas'); const ctx=cv.getContext('2d'); let dotsAnim=0, order=null;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function drawDots(progress){
+  const css=getComputedStyle(root); const base=css.getPropertyValue('--dot').trim(), hi=css.getPropertyValue('--accent').trim();
+  const dpr=Math.min(2,devicePixelRatio||1), w=cv.clientWidth, h=cv.clientHeight; if(!w) return;
+  cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const N=12215, cols=Math.ceil(Math.sqrt(N*w/h)), rows=Math.ceil(N/cols), sx=w/cols, sy=h/rows, r=Math.max(.7,Math.min(sx,sy)*0.34);
+  if(!order||order.length!==N){const R=rng(42),set=new Set();while(set.size<600)set.add(Math.floor(R()*N));order=set;}
+  const upto=Math.floor(N*progress);
+  ctx.fillStyle=base; for(let i=0;i<upto;i++){if(order.has(i))continue;const c=i%cols,rw=(i/cols)|0;ctx.beginPath();ctx.arc(sx*(c+.5),sy*(rw+.5),r,0,6.2832);ctx.fill();}
+  ctx.fillStyle=hi; for(const i of order){if(i>=upto)continue;const c=i%cols,rw=(i/cols)|0;ctx.beginPath();ctx.arc(sx*(c+.5),sy*(rw+.5),r*1.5,0,6.2832);ctx.fill();}
+}
+function animDots(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){drawDots(1);return;}
+  const t0=performance.now(),D=900; cancelAnimationFrame(dotsAnim);
+  (function f(t){const p=Math.min(1,(t-t0)/D); drawDots(1-Math.pow(1-p,3)); if(p<1) dotsAnim=requestAnimationFrame(f);})(t0);
+}
+let lastW=0; new ResizeObserver(()=>{if(cv.clientWidth!==lastW){lastW=cv.clientWidth;drawDots(1);}}).observe(cv);
+drawDots(.0001); animDots();
+
+/* ---------- SVG chart toolkit ---------- */
+function svgEl(w,h){return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" `}
+const charts=[];
+function mount(id,fn){const box=$('#'+id); if(!box) return; const render=()=>{const w=Math.floor(box.clientWidth); if(w>40) box.innerHTML=fn(w)}; charts.push(render); render(); let lw=box.clientWidth; new ResizeObserver(()=>{if(Math.abs(box.clientWidth-lw)>1){lw=box.clientWidth;render();}}).observe(box);}
+
+/* Fig 5: relative error */
+const ERR=[['μ renda',[['AAS',-1.76,'aas'],['AC1S · razão',0.45,'ac']]],['μ tam',[['AAS',3.17,'aas'],['AC1S · razão',0.19,'ac']]],['T moradores',[['AAS · expansão',3.17,'aas'],['AC1S · Horvitz-Thompson',0.65,'ac']]],['P prog',[['AAS',-1.41,'aas'],['AC1S · razão',0.30,'ac']]],['T fumantes',[['AAS · expansão',2.35,'aas'],['Razão com Tx',-0.79,'rz']]]];
+mount('ch-err',w=>{
+  const lw=w<520?78:112, pr=56, x0=lw, x1=w-pr, d=4, bh=15, g=3, gg=16, top=6;
+  const sx=v=>x0+(v+d)/(2*d)*(x1-x0); let y=top, bars='', labs='';
+  ERR.forEach(([p,rows])=>{
+    labs+=`<text class="cl" x="${lw-12}" y="${y+bh+g/2+4}" text-anchor="end" style="font-weight:600;fill:var(--ink)">${p}</text>`;
+    rows.forEach(([n,v,c])=>{
+      const xa=sx(0), xb=sx(v), x=Math.min(xa,xb), ww=Math.abs(xb-xa);
+      bars+=`<rect class="b-${c}" x="${x}" y="${y}" width="${Math.max(ww,2)}" height="${bh}" rx="3"><title>${p} · ${n}: ${sgn(v,2)}%</title></rect>`;
+      const anchor=v<0?'end':'start', tx=v<0?xb-6:xb+6;
+      bars+=`<text class="cv" x="${tx}" y="${y+bh-3.5}" text-anchor="${anchor}">${sgn(v,2)}%</text>`;
+      y+=bh+g;
+    }); y+=gg;
+  });
+  const H=y-gg+top+24; let ax='';
+  for(const t of [-4,-2,0,2,4]){ax+=`<line class="${t===0?'ax':'gr'}" x1="${sx(t)}" x2="${sx(t)}" y1="0" y2="${H-24}"/><text class="cl" x="${sx(t)}" y="${H-6}" text-anchor="middle">${t>0?'+':t<0?'−':''}${Math.abs(t)}%</text>`;}
+  return svgEl(w,H)+`aria-label="Erro relativo por parâmetro e plano amostral">${ax}${bars}${labs}</svg>`;
+});
+
+/* Fig 3: EPA */
+const EPA=[['AE · ensino',0.4439,'ae'],['Razão · T fumantes',0.6808,'rz'],['AE · local',1.0002,'ae'],['AE · sexo',1.0000,'ae']];
+mount('ch-epa',w=>{
+  const lw=w<520?112:150,pr=48,x0=lw,x1=w-pr,max=1.2,bh=20,gap=12,top=22; const sx=v=>x0+v/max*(x1-x0);
+  let s='',y=top;
+  for(const t of [0,0.2,0.4,0.6,0.8,1.0,1.2]){s+=`<line class="gr" x1="${sx(t)}" x2="${sx(t)}" y1="${top-8}" y2="${top+EPA.length*(bh+gap)-gap+6}"/><text class="cl" x="${sx(t)}" y="${top+EPA.length*(bh+gap)+12}" text-anchor="middle">${fmt(t,1)}</text>`;}
+  EPA.forEach(([n,v,c])=>{s+=`<text class="cl" x="${x0-10}" y="${y+bh/2+4}" text-anchor="end" style="fill:var(--ink)">${n}</text><rect class="b-${c}" x="${x0}" y="${y}" width="${sx(v)-x0}" height="${bh}" rx="3"><title>${n}: EPA ${fmt(v,4)}</title></rect><text class="cv" x="${sx(v)+6}" y="${y+bh/2+4}">${fmt(v,4)}</text>`; y+=bh+gap;});
+  const yb=top+EPA.length*(bh+gap)-gap;
+  s+=`<line x1="${sx(1)}" x2="${sx(1)}" y1="${top-10}" y2="${yb+6}" stroke="var(--real)" stroke-width="1.5" stroke-dasharray="4 3"/><text class="cl" x="${sx(1)}" y="${top-12}" text-anchor="middle" style="fill:var(--ink)">AAS = 1</text>`;
+  return svgEl(w,yb+34)+`aria-label="Efeito do plano amostral por método">${s}</svg>`;
+});
+
+/* Fig 1: CI */
+function ciChart(w,rows,real){
+  const lw=w<520?70:100,pr=16,x0=lw,x1=w-pr,lo=0.30,hi=0.46,sx=v=>x0+(v-lo)/(hi-lo)*(x1-x0),top=30,rh=46; let s='';
+  for(const t of [0.30,0.34,0.38,0.42,0.46]){s+=`<line class="gr" x1="${sx(t)}" x2="${sx(t)}" y1="${top-8}" y2="${top+rows.length*rh}"/><text class="cl" x="${sx(t)}" y="${top+rows.length*rh+16}" text-anchor="middle">${fmt(t*100,0)}%</text>`;}
+  rows.forEach(([n,a,b,p,c],i)=>{const y=top+i*rh+rh/2-4;
+    s+=`<text class="cl" x="${x0-10}" y="${y+4}" text-anchor="end" style="fill:var(--ink);font-weight:600">${n}</text>
+    <line x1="${sx(a)}" x2="${sx(b)}" y1="${y}" y2="${y}" stroke="var(--c-${c})" stroke-width="6" stroke-linecap="round"><title>${n}: [${fmt(a*100,2)}% ; ${fmt(b*100,2)}%]</title></line>
+    <circle cx="${sx(p)}" cy="${y}" r="5.5" fill="var(--surface)" stroke="var(--c-${c})" stroke-width="2.5"/>
+    <text class="cv" x="${sx(a)}" y="${y-12}" text-anchor="${a<0.33?'start':'middle'}">${fmt(a*100,2)}%</text><text class="cv" x="${sx(b)}" y="${y-12}" text-anchor="${b>0.44?'end':'middle'}">${fmt(b*100,2)}%</text>`;});
+  s+=`<line x1="${sx(real)}" x2="${sx(real)}" y1="${top-10}" y2="${top+rows.length*rh}" stroke="var(--real)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  return {s,H:top+rows.length*rh+26};
+}
+mount('ch-ic',w=>{
+  const {s,H}=ciChart(w,[['AAS',0.3366,0.4268,0.3817,'aas'],['AC1S',0.3856,0.3910,0.3883,'ac']],0.3871);
+  return `<div class="legend"><span><i class="l-aas"></i>AAS (<i class="m">n</i> = 600)</span><span><i class="l-ac"></i>AC1S (<i class="m">m</i> = 5.259)</span><span><i style="background:var(--real);height:2px;width:14px;border-radius:0"></i><i class="m">P</i><sub>prog</sub> real = 38,71%</span></div>`+svgEl(w,H)+`aria-label="Intervalos de confiança de 98% para a proporção no programa">${s}</svg>`;
+});
+
+/* Fig 2: localities */
+const LOC=[['A',1870,4.6118,0.3898,1],['B',1811,4.4749,0.3976,0],['C',1739,4.5400,0.3818,0],['D',1664,4.5228,0.3972,0],['E',1678,4.5101,0.3897,1],['F',1742,4.6165,0.3685,0],['G',1711,4.5944,0.3852,1]];
+let locMetric='M';
+const LM={M:{i:1,max:2000,f:v=>fmt(v,0),ticks:[0,500,1000,1500,2000]},R:{i:2,max:5,f:v=>fmt(v,4),ticks:[0,1,2,3,4,5]},P:{i:3,max:0.5,f:v=>fmt(v*100,2)+'%',ticks:[0,0.1,0.2,0.3,0.4,0.5]}};
+mount('ch-loc',w=>{
+  const m=LM[locMetric],lw=w<520?44:70,pr=66,x0=lw,x1=w-pr,bh=20,gap=8,top=4; const sx=v=>x0+v/m.max*(x1-x0); let s='',y=top;
+  const H=top+LOC.length*(bh+gap)+22;
+  m.ticks.forEach(t=>{s+=`<line class="gr" x1="${sx(t)}" x2="${sx(t)}" y1="0" y2="${H-22}"/><text class="cl" x="${sx(t)}" y="${H-6}" text-anchor="middle">${locMetric==='P'?fmt(t*100,0)+'%':fmt(t,0)}</text>`;});
+  LOC.forEach(r=>{const v=r[m.i];s+=`<text class="cl" x="${x0-10}" y="${y+bh/2+4}" text-anchor="end" style="fill:var(--ink)">${w<520?'Loc. '+r[0]:'Localidade'+r[0]}</text><rect class="${r[4]?'b-ac':'b-off'}" x="${x0}" y="${y}" width="${sx(v)-x0}" height="${bh}" rx="3"><title>Localidade${r[0]}: ${m.f(v)}${r[4]?' (sorteada)':''}</title></rect><text class="cv" x="${sx(v)+6}" y="${y+bh/2+4}">${m.f(v)}</text>`;y+=bh+gap;});
+  return svgEl(w,H)+`aria-label="Comparação das sete localidades">${s}</svg>`;
+});
+$$('.chip[data-m]').forEach(b=>b.addEventListener('click',()=>{locMetric=b.dataset.m;$$('.chip[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));charts.forEach(f=>f());}));
+
+/* Fig 4: strata */
+const STR=[['fundamental',1723,2.0377,84],['medio',5247,3.0294,258],['superior',3460,5.5087,170],['posgraduado',1785,9.6101,88]];
+mount('ch-strata',w=>{
+  const lw=w<520?84:110,pr=w<520?100:150,x0=lw,x1=w-pr,max=10,bh=22,gap=10,top=4; const sx=v=>x0+v/max*(x1-x0); let s='',y=top; const H=top+STR.length*(bh+gap)+22;
+  [0,2,4,6,8,10].forEach(t=>{s+=`<line class="gr" x1="${sx(t)}" x2="${sx(t)}" y1="0" y2="${H-22}"/><text class="cl" x="${sx(t)}" y="${H-6}" text-anchor="middle">${t}</text>`;});
+  STR.forEach(r=>{s+=`<text class="cl" x="${x0-10}" y="${y+bh/2+4}" text-anchor="end" style="fill:var(--ink)">${r[0]}</text><rect class="b-ae" x="${x0}" y="${y}" width="${sx(r[2])-x0}" height="${bh}" rx="3"><title>${r[0]}: μ = ${fmt(r[2],4)} SM; n_h = ${r[3]}</title></rect><text class="cv" x="${sx(r[2])+6}" y="${y+bh/2+4}">${fmt(r[2],2)} SM${w<520?'':' · n'+'h = '+r[3]}</text>`;y+=bh+gap;});
+  return `<div class="legend"><span><i class="l-ae"></i>Renda média do estrato (SM)${w<520?' · n<sub>h</sub> na tabela':''}</span></div>`+svgEl(w,H)+`aria-label="Renda média por estrato de escolaridade">${s}</svg>`;
+});
+
+/* ---------- Table 8 filter ---------- */
+$$('#t8-filter .chip').forEach(b=>b.addEventListener('click',()=>{
+  $$('#t8-filter .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const p=b.dataset.p; const rows=$$('tbody tr[data-p]',b.closest('figure')); let first=true;
+  rows.forEach(r=>{const show=p==='all'||r.dataset.p===p; r.classList.toggle('hide',!show);});
+}));
+
+/* ---------- Calculator: CI ---------- */
+function calcIC(){
+  const N=+$('#ic-N').value,n=+$('#ic-n').value,x=+$('#ic-x').value,z=+$('#ic-z').value,err=$('#ic-err'),out=$('#ic-out'),vd=$('#ic-verdict'),bar=$('#ic-bar');
+  let msg='';
+  if(![N,n,x,z].every(Number.isFinite)) msg='Preencha todos os campos com números.';
+  else if(!Number.isInteger(N)||!Number.isInteger(n)||!Number.isInteger(x)) msg='N, n e os sucessos devem ser inteiros.';
+  else if(n<2) msg='A amostra precisa ter ao menos 2 elementos (n − 1 aparece no denominador).';
+  else if(n>N) msg='A amostra não pode ser maior que a população (n ≤ N).';
+  else if(x<0||x>n) msg='Os sucessos devem ficar entre 0 e n.';
+  else if(z<=0) msg='O valor crítico z deve ser positivo.';
+  err.textContent=msg;
+  if(msg){out.innerHTML='';vd.textContent='';bar.innerHTML='';return;}
+  const p=x/n, f=1-n/N, V=f*p*(1-p)/(n-1), ep=Math.sqrt(V), lo=Math.max(0,p-z*ep), hi=Math.min(1,p+z*ep);
+  out.innerHTML=[['<i class="m">p̂</i>',fmt(p,6)],['1 − <i class="m">n</i>/<i class="m">N</i> (FCPF)',fmt(f,6)],['<i class="m">V̂</i>(<i class="m">p̂</i>)',fmt(V,8)],['<i class="m">ÊP</i>(<i class="m">p̂</i>)',fmt(ep,6)],['Limite inferior',fmt(lo*100,2)+'%'],['Limite superior',fmt(hi*100,2)+'%'],['Amplitude',fmt((hi-lo)*100,2)+' p.p.']].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
+  const real=0.3871; vd.innerHTML=(real>=lo&&real<=hi)?'O intervalo <strong>cobre</strong> o parâmetro <i class="m">P</i><sub>prog</sub> = 38,71% do trabalho.':'O intervalo <strong>não cobre</strong> o parâmetro <i class="m">P</i><sub>prog</sub> = 38,71% do trabalho (comparação válida apenas para esta população).';
+  const w=bar.clientWidth||300,H=44,sx=v=>8+v*(w-16);
+  bar.innerHTML=svgEl(w,H)+`aria-label="Intervalo de 0 a 100%"><line class="ax" x1="8" x2="${w-8}" y1="22" y2="22"/>`+[0,.25,.5,.75,1].map(t=>`<text class="cl" x="${sx(t)}" y="40" text-anchor="${t===0?'start':t===1?'end':'middle'}">${t*100}%</text>`).join('')+`<line x1="${sx(lo)}" x2="${sx(hi)}" y1="22" y2="22" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/><circle cx="${sx(p)}" cy="22" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"/><line x1="${sx(real)}" x2="${sx(real)}" y1="8" y2="32" stroke="var(--real)" stroke-width="1.5" stroke-dasharray="3 2"/></svg>`;
+}
+$$('#calc-ic input').forEach(i=>i.addEventListener('input',calcIC)); calcIC(); addEventListener('resize',calcIC);
+
+/* ---------- Calculator: allocation ---------- */
+const NH=[['fundamental',1723],['medio',5247],['superior',3460],['posgraduado',1785]], NT=12215;
+function calcAl(){
+  const n=+$('#al-n').value,err=$('#al-err'),body=$('#al-body');
+  let msg=''; if(!Number.isInteger(n)||n<1||n>NT) msg='Informe um inteiro entre 1 e 12.215.'; err.textContent=msg; if(msg){body.innerHTML='';return;}
+  const ex=NH.map(([k,N])=>n*N/NT), fl=ex.map(Math.floor); let rem=n-fl.reduce((a,b)=>a+b,0);
+  const idx=ex.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]); const al=fl.slice(); for(let k=0;k<rem;k++) al[idx[k][1]]++;
+  body.innerHTML=NH.map(([k,N],i)=>`<tr><td><code>${k}</code></td><td class="n">${fmt(N,0)}</td><td class="n">${fmt(ex[i],4)}</td><td class="n">${fl[i]}</td><td class="n"><strong>${al[i]}</strong>${al[i]>fl[i]?' <span class="tag s">+1</span>':''}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td class="n">${fmt(NT,0)}</td><td class="n">${fmt(ex.reduce((a,b)=>a+b,0),4)}</td><td class="n">${fl.reduce((a,b)=>a+b,0)}</td><td class="n">${al.reduce((a,b)=>a+b,0)}</td></tr>`;
+}
+$('#al-n').addEventListener('input',calcAl); calcAl();
+
+/* ---------- Code appendix ---------- */
+const CODE=String.raw`import numpy as np
+import pandas as pd
+
+# Carregando as abas da planilha
+arq = "Trabalho_Amostragem_Base_Revisada.xlsx"
+pop = pd.read_excel(arq, sheet_name="População-aTrabalhar")
+sorteados = pd.read_excel(arq, sheet_name="AmostraSorteada")
+
+# Limpando espacos extras nas variaveis categoricas
+for c in ["local", "sexo", "ensino"]:
+    pop[c] = pop[c].astype(str).str.strip()
+
+N = len(pop)  # 12215 domicilios
+
+# 1. Parametros populacionais
+mu_renda = pop["renda"].mean()
+mu_tam = pop["tam"].mean()
+T_mor = pop["tam"].sum()
+P_prog = pop["prog_alim"].mean()
+T_fum = pop["fumantes"].sum()
+R_pop = T_fum / T_mor
+
+print("--- 1. PARAMETROS POPULACIONAIS ---")
+print(f"mu_renda: {mu_renda:.4f} | mu_tam: {mu_tam:.4f} | T_mor: {T_mor}")
+print(f"P_prog: {P_prog:.4f} | T_fum: {T_fum} | R: {R_pop:.4f}\n")
+
+# 2. Amostragem Aleatoria Simples sem reposicao (AAS)
+amostra = pop[pop["num"].isin(sorteados["num"])].copy()
+n = len(amostra)  # 600 domicilios
+fcpf = 1 - (n / N)
+
+# 2a) Renda media
+ybar_renda = amostra["renda"].mean()
+var_renda_aas = fcpf * (amostra["renda"].var(ddof=1) / n)
+ep_renda_aas = np.sqrt(var_renda_aas)
+
+# 2b) Tamanho medio familiar
+ybar_tam = amostra["tam"].mean()
+var_tam_aas = fcpf * (amostra["tam"].var(ddof=1) / n)
+ep_tam_aas = np.sqrt(var_tam_aas)
+
+# 2c) Total de moradores
+T_mor_aas = N * ybar_tam
+var_Tmor_aas = (N ** 2) * var_tam_aas
+ep_Tmor_aas = np.sqrt(var_Tmor_aas)
+
+# 2d) Proporcao no Programa de Alimentacao Popular
+p_aas = amostra["prog_alim"].mean()
+var_p_aas = fcpf * (p_aas * (1 - p_aas)) / (n - 1)
+ep_p_aas = np.sqrt(var_p_aas)
+
+# 2e) Intervalo de confianca de 98% (z = 2,33)
+z = 2.33
+ic98_aas = (p_aas - z * ep_p_aas, p_aas + z * ep_p_aas)
+
+print("--- 2. RESULTADOS AAS (n = 600) ---")
+print(f"Renda media: {ybar_renda:.4f} | Var: {var_renda_aas:.6f} | EP: {ep_renda_aas:.4f}")
+print(f"Tam. medio:  {ybar_tam:.4f} | Var: {var_tam_aas:.6f} | EP: {ep_tam_aas:.4f}")
+print(f"Total mor.:  {T_mor_aas:.2f} | Var: {var_Tmor_aas:.2f} | EP: {ep_Tmor_aas:.2f}")
+print(f"Prop. prog.: {p_aas:.4f} | Var: {var_p_aas:.6f} | EP: {ep_p_aas:.4f}")
+print(f"IC 98%: [{ic98_aas[0]:.4f}, {ic98_aas[1]:.4f}]\n")
+
+# 3. Estimacao por Razao (auxiliar: tamanho da familia)
+Tx = 33507
+X_bar = Tx / N
+y_fum = amostra["fumantes"]
+x_tam = amostra["tam"]
+
+R_hat = y_fum.mean() / x_tam.mean()
+res_raz = y_fum - R_hat * x_tam
+s2_e = np.sum(res_raz ** 2) / (n - 1)
+
+var_R_hat = fcpf * (s2_e / (n * (X_bar ** 2)))
+ep_R_hat = np.sqrt(var_R_hat)
+
+T_fum_raz = R_hat * Tx
+var_Tfum_raz = (Tx ** 2) * var_R_hat
+ep_Tfum_raz = np.sqrt(var_Tfum_raz)
+
+# Comparacao com expansao simples da AAS
+T_fum_aas = N * y_fum.mean()
+var_Tfum_aas = (N ** 2) * fcpf * (y_fum.var(ddof=1) / n)
+ep_Tfum_aas = np.sqrt(var_Tfum_aas)
+
+print("--- 3. ESTIMACAO POR RAZAO ---")
+print(f"R_hat: {R_hat:.6f} | Var(R_hat): {var_R_hat:.8f} | EP: {ep_R_hat:.6f}")
+print(f"T_fum (Razao): {T_fum_raz:.2f} | Var: {var_Tfum_raz:.2f} | EP: {ep_Tfum_raz:.2f}")
+print(f"T_fum (AAS):   {T_fum_aas:.2f} | Var: {var_Tfum_aas:.2f} | EP: {ep_Tfum_aas:.2f}")
+print(f"EPA (DEFF): {var_Tfum_raz / var_Tfum_aas:.4f}\n")
+
+# 4. Amostragem Conglomerada em Um Estagio (AC1S)
+upas = pop.groupby("local", as_index=False).agg(
+    M_i=("num", "count"),
+    Y_renda=("renda", "sum"),
+    Y_tam=("tam", "sum"),
+    Y_prog=("prog_alim", "sum")
+)
+
+A = len(upas)  # 7 localidades
+a = 3          # 3 sorteadas
+M_bar = N / A
+
+# Sorteio sem reposicao usando semente 42 para reproduzir o resultado
+rng = np.random.default_rng(42)
+lista_locais = sorted(upas["local"].tolist())
+locais_sorteados = sorted(rng.choice(lista_locais, size=a, replace=False).tolist())
+amostra_upa = upas[upas["local"].isin(locais_sorteados)].copy()
+
+fcpf_upa = 1 - (a / A)
+m_obs = amostra_upa["M_i"].sum()
+
+mu_renda_ac1s = amostra_upa["Y_renda"].sum() / m_obs
+mu_tam_ac1s = amostra_upa["Y_tam"].sum() / m_obs
+p_prog_ac1s = amostra_upa["Y_prog"].sum() / m_obs
+
+# Variancia do estimador de razao para conglomerados desiguais
+e_renda = amostra_upa["Y_renda"] - mu_renda_ac1s * amostra_upa["M_i"]
+var_renda_ac1s = fcpf_upa * (np.sum(e_renda ** 2) / (a - 1)) / (a * (M_bar ** 2))
+
+e_tam = amostra_upa["Y_tam"] - mu_tam_ac1s * amostra_upa["M_i"]
+var_tam_ac1s = fcpf_upa * (np.sum(e_tam ** 2) / (a - 1)) / (a * (M_bar ** 2))
+
+e_prog = amostra_upa["Y_prog"] - p_prog_ac1s * amostra_upa["M_i"]
+var_prog_ac1s = fcpf_upa * (np.sum(e_prog ** 2) / (a - 1)) / (a * (M_bar ** 2))
+ep_prog_ac1s = np.sqrt(var_prog_ac1s)
+ic98_ac1s = (p_prog_ac1s - z * ep_prog_ac1s, p_prog_ac1s + z * ep_prog_ac1s)
+
+# Horvitz-Thompson para o total de moradores
+T_mor_ht = (A / a) * amostra_upa["Y_tam"].sum()
+var_Tmor_ht = (A ** 2) * fcpf_upa * (amostra_upa["Y_tam"].var(ddof=1) / a)
+
+print("--- 4. AMOSTRAGEM CONGLOMERADA (AC1S) ---")
+print(f"Sorteadas (seed=42): {locais_sorteados} | m = {m_obs} domicilios")
+print(f"Renda media: {mu_renda_ac1s:.4f} | Var: {var_renda_ac1s:.6f} | EP: {np.sqrt(var_renda_ac1s):.4f}")
+print(f"Tam. medio:  {mu_tam_ac1s:.4f} | Var: {var_tam_ac1s:.6f} | EP: {np.sqrt(var_tam_ac1s):.4f}")
+print(f"Total mor.:  {T_mor_ht:.2f} | Var: {var_Tmor_ht:.2f} | EP: {np.sqrt(var_Tmor_ht):.2f}")
+print(f"Prop. prog.: {p_prog_ac1s:.4f} | Var: {var_prog_ac1s:.6f} | EP: {ep_prog_ac1s:.4f}")
+print(f"IC 98%: [{ic98_ac1s[0]:.4f}, {ic98_ac1s[1]:.4f}]\n")
+
+# 5. Planejamento de Amostragem Estratificada (AE)
+sqt = np.sum((pop["renda"] - mu_renda) ** 2)
+var_aas_ref = fcpf * (pop["renda"].var(ddof=1) / n)
+
+print("--- 5. PLANEJAMENTO ESTRATIFICADA ---")
+for v in ["local", "sexo", "ensino"]:
+    tab_est = pop.groupby(v, as_index=False).agg(
+        N_h=("renda", "count"),
+        mu_h=("renda", "mean"),
+        S2_h=("renda", lambda s: s.var(ddof=1))
+    )
+    tab_est["W_h"] = tab_est["N_h"] / N
+    sqe = np.sum(tab_est["N_h"] * ((tab_est["mu_h"] - mu_renda) ** 2))
+    eta2 = sqe / sqt
+    var_prop = fcpf * (np.sum(tab_est["W_h"] * tab_est["S2_h"]) / n)
+    print(f"Variavel {v}: eta2 = {eta2*100:.2f}% | Var_prop = {var_prop:.6f} | EPA = {var_prop/var_aas_ref:.4f}")
+
+# Alocacao proporcional para 'ensino' (n = 600)
+aloc = pop.groupby("ensino", as_index=False).agg(
+    N_h=("renda", "count"),
+    mu_h=("renda", "mean"),
+    S2_h=("renda", lambda s: s.var(ddof=1))
+)
+aloc["W_h"] = aloc["N_h"] / N
+aloc["n_h_exato"] = n * aloc["W_h"]
+print("\nTabela de alocacao proporcional (ensino):")
+print(aloc)`;
+const lines=CODE.split('\n');
+function hl(line){let code=line,com='';const i=line.indexOf('#');if(i>=0){code=line.slice(0,i);com=line.slice(i);}
+  const re=/("[^"]*")|\b(import|as|for|in|lambda)\b|\b(print|len|sorted|sum)\b/g;let out='',last=0,m;
+  while((m=re.exec(code))){out+=esc(code.slice(last,m.index));out+=`<span class="t-${m[1]?'s':m[2]?'k':'b'}">${esc(m[0])}</span>`;last=m.index+m[0].length;}
+  out+=esc(code.slice(last));if(com)out+=`<span class="t-c">${esc(com)}</span>`;return out||' ';}
+$('#code').innerHTML=lines.map((l,i)=>`<div class="ln"><i>${i+1}</i><span>${hl(l)}</span></div>`).join('');
+$('#copyCode').addEventListener('click',async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(CODE);b.textContent='Copiado';}
+  catch(err){const r=document.createRange();r.selectNodeContents($('#code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selecionado, use Ctrl+C';}
+  setTimeout(()=>b.textContent='Copiar código',1800);
+});
+if(lines.length!==166) console.warn('linhas:',lines.length);
+})();
+</script>

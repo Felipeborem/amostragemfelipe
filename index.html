@@ -1,5 +1,11 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f5f4">
+<meta name="description" content="Comparação interativa de planos amostrais, estimação e eficiência em uma população finita de domicílios.">
 <title>Planos Amostrais, Estimação e Eficiência Comparativa</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 /* Layout: sidebar de sumário fixo (espelha o Sumário do PDF) + coluna de leitura; mapa de pontos = a população de 12.215 domicílios. */
@@ -214,6 +220,8 @@ pre.code .ln span{white-space:pre;padding-right:20px}
 .refs li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:15px}
 .foot{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:72ch}
 </style>
+</head>
+<body>
 
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <div id="progress" aria-hidden="true"></div>
@@ -252,7 +260,7 @@ pre.code .ln span{white-space:pre;padding-right:20px}
   <p class="sub">Uma aplicação em população finita de domicílios</p>
   <div class="byline">
     <span><b>Felipe de Freitas Borem</b></span>
-    <span>Professor: Prof. Bartolomeu Zamprogno</span>
+    <span>Professor: Bartolomeu Zamprogno</span>
     <span>Vila Velha – ES · 2026</span>
   </div>
   <div class="hero-actions">
@@ -418,10 +426,10 @@ pre.code .ln span{white-space:pre;padding-right:20px}
     <h4>Calculadora · IC de uma proporção sob AAS</h4>
     <p style="margin-top:0;font-size:14.5px;color:var(--muted)">Aplica as expressões (3) e (5). Os valores iniciais são os do trabalho (<i class="m">N</i> = 12.215, <i class="m">n</i> = 600, 229 beneficiárias, <i class="m">z</i> = 2,33). Altere-os para ver como o intervalo reage.</p>
     <div class="fields">
-      <div class="field"><label for="ic-N">População (<i class="m">N</i>)</label><input id="ic-N" type="number" inputmode="numeric" min="2" step="1" value="12215"></div>
-      <div class="field"><label for="ic-n">Amostra (<i class="m">n</i>)</label><input id="ic-n" type="number" inputmode="numeric" min="2" step="1" value="600"></div>
-      <div class="field"><label for="ic-x">Sucessos na amostra</label><input id="ic-x" type="number" inputmode="numeric" min="0" step="1" value="229"></div>
-      <div class="field"><label for="ic-z">Valor crítico (<i class="m">z</i>)</label><input id="ic-z" type="number" inputmode="decimal" min="0" step="0.01" value="2.33"></div>
+      <div class="field"><label for="ic-pop">População (<i class="m">N</i>)</label><input id="ic-pop" type="number" inputmode="numeric" min="2" step="1" value="12215"></div>
+      <div class="field"><label for="ic-sample">Amostra (<i class="m">n</i>)</label><input id="ic-sample" type="number" inputmode="numeric" min="2" step="1" value="600"></div>
+      <div class="field"><label for="ic-success">Sucessos na amostra</label><input id="ic-success" type="number" inputmode="numeric" min="0" step="1" value="229"></div>
+      <div class="field"><label for="ic-critical">Valor crítico (<i class="m">z</i>)</label><input id="ic-critical" type="number" inputmode="decimal" min="0" step="0.01" value="2.33"></div>
     </div>
     <div class="err" id="ic-err" role="alert"></div>
     <div class="out" id="ic-out" aria-live="polite"></div>
@@ -920,13 +928,13 @@ mount('ch-strata',w=>{
 /* ---------- Table 8 filter ---------- */
 $$('#t8-filter .chip').forEach(b=>b.addEventListener('click',()=>{
   $$('#t8-filter .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  const p=b.dataset.p; const rows=$$('tbody tr[data-p]',b.closest('figure')); let first=true;
+  const p=b.dataset.p; const rows=$$('tbody tr[data-p]',b.closest('figure'));
   rows.forEach(r=>{const show=p==='all'||r.dataset.p===p; r.classList.toggle('hide',!show);});
 }));
 
 /* ---------- Calculator: CI ---------- */
 function calcIC(){
-  const N=+$('#ic-N').value,n=+$('#ic-n').value,x=+$('#ic-x').value,z=+$('#ic-z').value,err=$('#ic-err'),out=$('#ic-out'),vd=$('#ic-verdict'),bar=$('#ic-bar');
+  const N=+$('#ic-pop').value,n=+$('#ic-sample').value,x=+$('#ic-success').value,z=+$('#ic-critical').value,err=$('#ic-err'),out=$('#ic-out'),vd=$('#ic-verdict'),bar=$('#ic-bar');
   let msg='';
   if(![N,n,x,z].every(Number.isFinite)) msg='Preencha todos os campos com números.';
   else if(!Number.isInteger(N)||!Number.isInteger(n)||!Number.isInteger(x)) msg='N, n e os sucessos devem ser inteiros.';
@@ -1137,3 +1145,5 @@ $('#copyCode').addEventListener('click',async e=>{
 if(lines.length!==166) console.warn('linhas:',lines.length);
 })();
 </script>
+</body>
+</html>
